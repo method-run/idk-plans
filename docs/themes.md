@@ -31,7 +31,7 @@ The site can take its colors, fonts, edges, and shadows from a theme made with [
 
 That is all. idk-plans builds the theme from the inputs with themetron, which it installs with itself, and gives the site's parts themetron's [looks](#looks). To change the theme, edit the inputs in the playground, download them again, and replace the file.
 
-Themetron runs only while idk-plans builds the site. The site gets two stylesheets: `assets/theme.css`, the theme's tokens, and `assets/looks.css`, themetron's looks. The looks are the same for every theme, so a browser keeps them. Browsers load no themetron code. The theme loads its web fonts and icons from Google Fonts, so the site needs the network for them. Each page links them in its `<head>`, before `theme.css`, and connects to Google Fonts early, so the browser finds the fonts with the page, not after it loads the theme.
+Themetron runs only while idk-plans builds the site. The site gets two stylesheets: `assets/theme.css`, the theme's tokens, and `assets/looks.css`, themetron's looks, minified. The looks are the same for every theme, so a browser keeps them. Browsers load no themetron code. The theme loads its web fonts and icons from Google Fonts, so the site needs the network for them. Each page links them in its `<head>`, before `theme.css`, and connects to Google Fonts early, so the browser finds the fonts with the page, not after it loads the theme.
 
 To try another theme for a moment, give it on the command line. `--theme` replaces `site.theme` for that command only: `idk-plans serve --theme ~/Downloads/inputs.json`.
 
@@ -43,7 +43,7 @@ To try another theme for a moment, give it on the command line. `--theme` replac
 {
   "site": {
     "theme": "docs/theme.css",
-    "looks": "@method-run/idk-themetron/looks.css"
+    "looks": "@method-run/idk-themetron/looks.min.css"
   }
 }
 ```
@@ -121,7 +121,7 @@ The top bar and the sidebar are always in dark mode, with or without a theme. Th
 <details>
 <summary>How it works</summary>
 
-[src/theme.js](../src/theme.js) reads the theme file. An inputs file goes through themetron's `buildThemes()` and `toCss()`, and the looks come from the same package. Then it checks that the file sets `--tm-bg-canvas`, and that its token contract is one that `THEMETRON_CONTRACTS` names. Then it finds the theme classes in the file, and picks a class for each colorway. It takes the theme's Google Fonts `@import`s out of the CSS, for the pages to link. The site builder copies the file into the site as `assets/theme.css`, and the looks as `assets/looks.css`, and links them in that order, before `site.css`.
+[src/theme.js](../src/theme.js) reads the theme file. An inputs file goes through themetron's `buildThemes()` and `toCss()`, and the looks come from the same package, as `looks.min.css`. Then it checks that the file sets `--tm-bg-canvas`, and that its token contract is one that `THEMETRON_CONTRACTS` names. Then it finds the theme classes in the file, and picks a class for each colorway. It takes the theme's Google Fonts `@import`s out of the CSS, for the pages to link. The site builder copies the file into the site as `assets/theme.css`, and the looks as `assets/looks.css`, and links them in that order, before `site.css`.
 
 With looks, `<html>` also gets the `tm-looks` class. The rules in `site.css` that draw the looked parts are scoped to `:root:not(.tm-looks)`, so they do not fight the looks. Their layout rules apply either way: a look sets no layout.
 
