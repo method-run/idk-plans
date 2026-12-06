@@ -39,6 +39,9 @@ test('site: links, task states, diagram links, and placed children', async () =>
   // The page's summary is its description, for search engines and link previews.
   assert.match(gw, /<\/title>\n<meta name="description" content="The front door\.">/);
   assert.match(await read('tasks.html'), /<meta name="description" content="The tasks of /);
+  // Without a summary: the first paragraph of the body; for a group with no file, its pages.
+  assert.match(await read('index.html'), /<meta name="description" content="Intro\.">/);
+  assert.match(await read('security/index.html'), /<meta name="description" content="Security in [^:"]+: Auth\.">/);
   assert.match(gw, /<a href="\.\.\/">the docs<\/a>/);
   assert.match(gw, /href="https:\/\/example\.org\/repo\/src\/commit\/abc\/gateway\/src\/app\.ts"/);
   for (const s of ['done', 'doing', 'blocked', 'dropped']) assert.match(gw, new RegExp(`data-state="${s}"`));

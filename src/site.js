@@ -163,6 +163,25 @@ export async function buildSite(project, outDir, options = {}) {
   // Generated blocks: the site draws `children` and `trees` itself, in the same
   // place; it drops `progress` and `zoom` (the page header and the diagram links
   // replace them).
+  // A page's description, for search engines and link previews: its summary; or the first
+  // paragraph of its body, as plain text; or, for a group with no file, the pages in it.
+  const describe = (node, kids) => {
+    if (node.summary) return node.summary;
+    if (node.doc) {
+      const { lines, bodyStart, generated, firstHeading } = node.doc;
+      const skip = (i) => i < bodyStart || i === firstHeading?.line || generated.some((g) => i >= g.start && i <= g.end);
+      const text = lines.filter((_, i) => !skip(i)).join('\n');
+      const first = new Marked({ gfm: true }).lexer(text).find((t) => t.type === 'paragraph');
+      if (!first) return null;
+      const plain = first.text.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]+/g, '').replace(/\s+/g, ' ').trim();
+      return plain.length > 160 ? `${plain.slice(0, plain.lastIndexOf(' ', 159))}…` : plain;
+    }
+    const titles = kids.map((k) => model.nodes.get(k)?.title).filter(Boolean);
+    if (!titles.length) return null;
+    const list = titles.length > 2 ? `${titles.slice(0, -1).join(', ')}, and ${titles.at(-1)}` : titles.join(' and ');
+    return `${node.title} in ${siteTitle}: ${list}.`;
+  };
+
   const renderBody = (node, fromPage, blocks) => {
     const doc = node.doc;
     const drop = new Set();
@@ -420,7 +439,7 @@ ${main}
       main += `<footer class="page-footer">Source: ${src}${node.code.length ? ` · Code: ${node.code.map((c) => (sourceUrl ? `<a href="${esc(`${sourceUrl}/${c}`)}">${esc(c)}</a>` : esc(c))).join(', ')}` : ''}</footer>`;
     }
 
-    await write(page, layout({ page, title: node.title, description: node.summary, currentId: node.id, main }));
+    await write(page, layout({ page, title: node.title, description: describe(node, kids), currentId: node.id, main }));
   }
 
   // ── Tasks page ────────────────────────────────────────────────────
