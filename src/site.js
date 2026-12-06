@@ -281,7 +281,9 @@ export async function buildSite(project, outDir, options = {}) {
   for (const k of ['tmMode', 'tmContrast', 'sidebar']) if (look[k]) html.dataset[k] = look[k];
   if (look.sidebarWidth > 0) html.style.setProperty('--sidebar', look.sidebarWidth + 'px');
 } catch { /* storage may be blocked */ }</script>
-${theme ? `<link rel="stylesheet" href="${root('assets/theme.css')}">\n` : ''}${looksFile ? `<link rel="stylesheet" href="${root('assets/looks.css')}">\n` : ''}<link rel="stylesheet" href="${root('assets/site.css')}">
+${theme?.fonts.length ? `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${theme.fonts.map((url) => `<link rel="stylesheet" href="${esc(url)}">\n`).join('')}` : ''}${theme ? `<link rel="stylesheet" href="${root('assets/theme.css')}">\n` : ''}${looksFile ? `<link rel="stylesheet" href="${root('assets/looks.css')}">\n` : ''}<link rel="stylesheet" href="${root('assets/site.css')}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

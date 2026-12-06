@@ -71,6 +71,10 @@ export async function readLooks(cwd, file) {
   return { file: full, css };
 }
 
+// A theme's Google Fonts: themetron starts the stylesheet with an @import for each. The page
+// links them itself, so the browser finds them with the page, not after it loads theme.css.
+const FONT_IMPORT = /^@import url\("(https:\/\/fonts\.googleapis\.com\/[^"]+)"\);\n?/gm;
+
 /** True for a themetron inputs file, which the site builds into a theme. */
 export const isInputs = (file) => /\.json$/i.test(file);
 
@@ -140,7 +144,8 @@ export async function readTheme(cwd, file) {
   }
   return {
     file: full,
-    css,
+    css: css.replace(FONT_IMPORT, ''),
+    fonts: [...css.matchAll(FONT_IMPORT)].map((m) => m[1]),
     contract,
     classes,
     root: names.has('default') ? 'theme-default' : null,
