@@ -82,7 +82,13 @@ test('site: uses the CDN by default, and the project\'s own Mermaid with site.me
     const model = buildModel({ config, parsed, exists: () => true });
 
     await buildSite({ model, config, cwd }, out);
-    assert.match(await readFile(path.join(out, 'index.html'), 'utf8'), /cdn\.jsdelivr\.net\/npm\/mermaid/);
+    const cdn = await readFile(path.join(out, 'index.html'), 'utf8');
+    assert.match(cdn, /cdn\.jsdelivr\.net\/npm\/mermaid/);
+    // A page with a diagram connects to the CDN early; a page without one does not.
+    assert.match(cdn, /<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net" crossorigin>/);
+    assert.doesNotMatch(await readFile(path.join(out, 'gateway/index.html'), 'utf8'), /preconnect/);
+    // The site's scripts do not hold up the first paint.
+    assert.match(cdn, /<script src="assets\/search-index\.js" defer><\/script>\n<script src="assets\/site\.js" defer><\/script>/);
 
     await assert.rejects(buildSite({ model, config, cwd }, out, { mermaid: 'local' }), /not installed/);
 

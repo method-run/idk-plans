@@ -294,7 +294,7 @@ export async function buildSite(project, outDir, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(siteTitle)}</title>
-${description ? `<meta name="description" content="${esc(description)}">\n` : ''}<script>try {
+${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${!localMermaid && main.includes('<pre class="mermaid"') ? `<link rel="preconnect" href="${new URL(MERMAID_URL).origin}" crossorigin>\n` : ''}<script>try {
   const look = JSON.parse(localStorage.getItem('idk-look') || '{}');
   const html = document.documentElement;
   for (const k of ['tmMode', 'tmContrast', 'sidebar']) if (look[k]) html.dataset[k] = look[k];
@@ -330,8 +330,8 @@ ${main}
 </main>
 </div>
 <script>window.IDK_ROOT = ${JSON.stringify(root('index.html').replace(/index\.html$|\.\/$/, '') || './')};</script>
-<script src="${root('assets/search-index.js')}"></script>
-<script src="${root('assets/site.js')}"></script>
+<script src="${root('assets/search-index.js')}" defer></script>
+<script src="${root('assets/site.js')}" defer></script>
 <script type="module">
   const blocks = document.querySelectorAll('pre.mermaid');
   if (blocks.length) {
