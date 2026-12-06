@@ -178,7 +178,17 @@ test('site: a theme with looks (the "looks" export) puts themetron\'s look class
     const page = await readFile(path.join(out, 'gateway/index.html'), 'utf8');
     assert.match(page, /assets\/theme\.css">\n<link rel="stylesheet" href="\.\.\/assets\/looks\.css">\n<link rel="stylesheet" href="\.\.\/assets\/site\.css">/);
     assert.match(page, /class="ghost gear tm-look-ghost"/);
+    assert.doesNotMatch(page, /fonts\.googleapis/, 'a theme with no fonts links none');
     assert.equal(await readFile(path.join(out, 'assets/looks.css'), 'utf8'), '.tm-look-fill { color: red; }\n');
+
+    // The theme's Google Fonts: linked in the page, before the theme, and taken out of it.
+    const font = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;700&display=swap';
+    await writeFile(path.join(cwd, 'fonts.css'), `/* Made by themetron */\n@import url("${font}");\n@import url("other.css");\n:root, .theme-default { --tm-bg-canvas: white; }\n`);
+    await buildSite({ model, config, cwd }, out, { theme: 'fonts.css' });
+    assert.match(await readFile(path.join(out, 'gateway/index.html'), 'utf8'),
+      /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?family=Open\+Sans:wght@400;500;700&amp;display=swap">\n<link rel="stylesheet" href="\.\.\/assets\/theme\.css">/);
+    assert.equal(await readFile(path.join(out, 'assets/theme.css'), 'utf8'),
+      '/* Made by themetron */\n@import url("other.css");\n:root, .theme-default { --tm-bg-canvas: white; }\n', 'other imports stay');
     // A package name, as themetron's docs give it: found through the package's exports.
     await buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: '@method-run/idk-themetron/looks.css' });
     assert.equal(await readFile(path.join(out, 'assets/looks.css'), 'utf8'), (await packageLooks()).css);
@@ -198,6 +208,9 @@ test('site: a themetron inputs file (this repository\'s docs/theme.inputs.json) 
   assert.equal(theme.root, 'theme-default');
   assert.match(theme.contract, /^0\.5\./);
   assert.ok(theme.icons);
+  // Its text font and its icon font, which the page links; the CSS no longer imports them.
+  assert.deepEqual(theme.fonts.map((url) => url.match(/family=([^:&]+)/)[1]), ['Open+Sans', 'Material+Symbols+Rounded']);
+  assert.doesNotMatch(theme.css, /@import/);
   for (const colorway of ['success', 'warning', 'danger']) assert.ok(theme.classes[colorway], colorway);
 });
 
