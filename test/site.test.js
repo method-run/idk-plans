@@ -39,6 +39,15 @@ test('site: links, task states, diagram links, and placed children', async () =>
   // The page's summary is its description, for search engines and link previews.
   assert.match(gw, /<\/title>\n<meta name="description" content="The front door\.">/);
   assert.match(await read('tasks.html'), /<meta name="description" content="The tasks of /);
+  // Progress in words for screen readers; the bar, its glyph text, and the tree's dots are hidden.
+  assert.match(gw, /<div class="bar" aria-hidden="true">/);
+  assert.match(gw, /<span class="progress-text" aria-hidden="true">/);
+  assert.match(gw, /<span class="sr-only">Progress: 1 of 3 tasks done, 33%, from this page's tasks\. 1 blocked, 1 dropped\.<\/span>/);
+  assert.match(gw, />Gateway<span class="sr-only">, 33% done[^<]*<\/span> <span class="dot partial[^"]*" title="[^"]*" aria-hidden="true">/);
+  // The root's tasks come from its child page; the child's card says they are its own.
+  const home = await read('index.html');
+  assert.match(home, /<span class="sr-only">Progress: 1 of 3 tasks done, 33%, from 1 child page\. 1 blocked, 1 dropped\.<\/span>/);
+  assert.match(home, /<span class="sr-only">Progress: 1 of 3 tasks done, 33%, from its own tasks\. 1 blocked, 1 dropped\.<\/span>/);
   // Without a summary: the first paragraph of the body; for a group with no file, its pages.
   assert.match(await read('index.html'), /<meta name="description" content="Intro\.">/);
   assert.match(await read('security/index.html'), /<meta name="description" content="Security in [^:"]+: Auth\.">/);

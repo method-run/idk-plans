@@ -65,13 +65,15 @@ function inTree(model, tree, id) {
   return id === t.top || t.parents.has(id);
 }
 
-function progressBar(r, stateClass) {
+// The bar and its glyph text are for the eye. A screen reader says `words` instead.
+function progressBar(r, stateClass, words) {
   if (!r || r.scope + r.states.deferred + r.states.dropped === 0) return '';
   const pct = (n) => (r.scope ? (100 * n) / r.scope : 0);
   const seg = (cls, n) => (n ? `<span class="${stateClass('seg', cls)}" style="width:${pct(n).toFixed(2)}%"></span>` : '');
   return `<div class="progress" title="${esc(rollupText(r))}">
-  <div class="bar">${seg('done', r.done)}${seg('doing', r.states.doing)}${seg('blocked', r.states.blocked)}</div>
-  <span class="progress-text">${esc(rollupText(r))}</span>
+  <div class="bar" aria-hidden="true">${seg('done', r.done)}${seg('doing', r.states.doing)}${seg('blocked', r.states.blocked)}</div>
+  <span class="progress-text" aria-hidden="true">${esc(rollupText(r))}</span>
+  <span class="sr-only">${esc(words)}</span>
 </div>`;
 }
 
@@ -131,7 +133,26 @@ export async function buildSite(project, outDir, options = {}) {
   // with themetron's own tm-look-* classes. Without them, site.css draws these parts itself.
   const look = (name) => (theme?.looks ? `tm-look-${name}` : null);
   const blockedTag = (html) => tagBlocked(html, classes(colorway('danger'), colorway('danger') && look('tint')));
-  const bar = (r) => progressBar(r, stateClass);
+  // A rollup in words, for screen readers: the counts, and where the tasks come from. `here`
+  // is true on the node's own page, which says "this page"; elsewhere it says "its own tasks".
+  const STATE_WORDS = { todo: 'to do', doing: 'in progress', blocked: 'blocked', done: 'done', deferred: 'deferred', dropped: 'dropped' };
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const counted = (r) => r && r.scope + r.states.deferred + r.states.dropped > 0;
+  const rollupWords = (node, tree, here) => {
+    const r = node?.rollup?.[tree];
+    if (!counted(r)) return '';
+    const status = node.tasks?.find((t) => t.implicit);
+    if (status) return `Status: ${STATE_WORDS[status.state]}.`;
+    const own = node.tasks?.length > 0;
+    const kids = (model.trees[tree].children.get(node.id) ?? []).filter((k) => counted(model.nodes.get(k)?.rollup?.[tree])).length;
+    const pages = plural(kids, 'child page');
+    const ownTasks = here ? "this page's tasks" : 'its own tasks';
+    const from = own && kids ? `${here ? 'this page' : 'its own tasks'} and ${pages}` : own ? ownTasks : pages;
+    const counts = r.scope ? `${r.done} of ${plural(r.scope, 'task')} done, ${r.percent}%` : 'no open tasks';
+    const more = ['blocked', 'deferred', 'dropped'].filter((st) => r.states[st]).map((st) => `${r.states[st]} ${st}`);
+    return `Progress: ${counts}, from ${from}.${more.length ? ` ${more.join(', ')}.` : ''}`;
+  };
+  const bar = (node, tree, here = false) => progressBar(node?.rollup?.[tree], stateClass, rollupWords(node, tree, here));
 
   await rm(outDir, { recursive: true, force: true });
   await mkdir(path.join(outDir, 'assets'), { recursive: true });
@@ -280,7 +301,8 @@ export async function buildSite(project, outDir, options = {}) {
   const badgeDot = (r) => {
     if (!r || !r.scope) return '';
     const cls = r.done === r.scope ? 'done' : r.done === 0 ? 'todo' : 'partial';
-    return ` <span class="${stateClass('dot', cls)}" title="${esc(rollupText(r))}"></span>`;
+    const words = cls === 'done' ? 'done' : cls === 'todo' ? 'not started' : `${r.percent}% done`;
+    return `<span class="sr-only">, ${words}${r.states.blocked ? `, ${r.states.blocked} blocked` : ''}</span> <span class="${stateClass('dot', cls)}" title="${esc(rollupText(r))}" aria-hidden="true"></span>`;
   };
 
   const layout = ({ page, title, description, currentId, main }) => {
@@ -374,13 +396,13 @@ ${main}
         return `<li>${nodeLink(page, k)}${badgeDot(n.rollup?.[tree])}${list(k, new Set([...seen, k]))}</li>`;
       }).join('')}</ul>`;
     };
-    return `<div class="view"><h3>${nodeLink(page, t.top, esc(t.title))}</h3>${bar(model.nodes.get(t.top)?.rollup?.[tree])}<div class="tree-overview">${list(t.top, new Set([t.top]))}</div></div>`;
+    return `<div class="view"><h3>${nodeLink(page, t.top, esc(t.title))}</h3>${bar(model.nodes.get(t.top), tree)}<div class="tree-overview">${list(t.top, new Set([t.top]))}</div></div>`;
   }).join('');
 
   const card = (page, id, tree) => {
     const n = model.nodes.get(id);
     return `<li class="${classes('card', look('surface'))}"><a href="${esc(href(page, pagePath(model, id)))}"><span class="card-title">${esc(n.title)}</span>${n.virtual ? '<span class="kind">group</span>' : n.kind ? `<span class="kind">${esc(n.kind)}</span>` : ''}</a>
-  ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}${bar(n.rollup?.[tree])}</li>`;
+  ${n.summary ? `<p>${esc(n.summary)}</p>` : ''}${bar(n, tree)}</li>`;
   };
 
   const written = [];
@@ -403,7 +425,7 @@ ${main}
     main += `<h1>${esc(node.title)}</h1>`;
     const meta = [node.virtual ? 'group' : node.kind, node.status ? `status: ${node.status}` : null].filter(Boolean);
     if (meta.length) main += `<p class="meta">${meta.map(esc).join(' · ')}</p>`;
-    main += bar(node.rollup?.[homeTree]);
+    main += bar(node, homeTree, true);
     if (node.summary) main += `<p class="lead">${esc(node.summary)}</p>`;
     const kids = homeTree === model.primary ? primaryKids : model.trees[homeTree].children.get(node.id) ?? [];
     const childCards = () => `<ul class="cards">${kids.map((k) => card(page, k, homeTree)).join('')}</ul>`;
@@ -424,7 +446,7 @@ ${main}
       main += '<section><h2>In other views</h2>';
       for (const t of places) {
         const tKids = model.trees[t].children.get(node.id) ?? [];
-        main += `<div class="view"><h3>${esc(model.trees[t].title)}</h3>${crumbs(page, t, node.id) || '<p class="meta">Top level</p>'}${bar(node.rollup?.[t])}`;
+        main += `<div class="view"><h3>${esc(model.trees[t].title)}</h3>${crumbs(page, t, node.id) || '<p class="meta">Top level</p>'}${bar(node, t, true)}`;
         if (tKids.length) main += `<ul class="cards">${tKids.map((k) => card(page, k, t)).join('')}</ul>`;
         main += '</div>';
       }
@@ -455,7 +477,7 @@ ${main}
       }
     }
     const titles = { blocked: 'Blocked', doing: 'In progress', todo: 'To do' };
-    let main = `<h1>Tasks</h1>${bar(model.nodes.get(model.rootId)?.rollup?.[model.primary])}<p class="lead">Every open task, grouped by state and then by page. Deferred and dropped tasks are on their pages.</p>`;
+    let main = `<h1>Tasks</h1>${bar(model.nodes.get(model.rootId), model.primary)}<p class="lead">Every open task, grouped by state and then by page. Deferred and dropped tasks are on their pages.</p>`;
     for (const state of ['blocked', 'doing', 'todo']) {
       const items = groups[state];
       main += `<section><h2>${titles[state]} <span class="count">${items.length}</span></h2>`;
