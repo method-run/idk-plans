@@ -99,11 +99,11 @@ async function buildFromInputs(full, file) {
 }
 
 /**
- * The looks of the installed themetron. The looks of an inputs theme come from here, so the
- * tokens and the looks are from one version.
+ * The looks of the installed themetron, minified (themetron 0.5.1 and later). The looks of an
+ * inputs theme come from here, so the tokens and the looks are from one version.
  */
 export async function packageLooks() {
-  const file = fileURLToPath(import.meta.resolve('@method-run/idk-themetron/looks.css'));
+  const file = fileURLToPath(import.meta.resolve('@method-run/idk-themetron/looks.min.css'));
   return { file, css: await readFile(file, 'utf8') };
 }
 

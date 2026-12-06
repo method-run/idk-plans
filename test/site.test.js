@@ -202,8 +202,11 @@ test('site: a theme with looks (the "looks" export) puts themetron\'s look class
     assert.equal(await readFile(path.join(out, 'assets/theme.css'), 'utf8'),
       '/* Made by themetron */\n@import url("other.css");\n:root, .theme-default { --tm-bg-canvas: white; }\n', 'other imports stay');
     // A package name, as themetron's docs give it: found through the package's exports.
-    await buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: '@method-run/idk-themetron/looks.css' });
+    await buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: '@method-run/idk-themetron/looks.min.css' });
     assert.equal(await readFile(path.join(out, 'assets/looks.css'), 'utf8'), (await packageLooks()).css);
+    await buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: '@method-run/idk-themetron/looks.css' });
+    assert.match(await readFile(path.join(out, 'assets/looks.css'), 'utf8'), /^\/\*[\s\S]*\.tm-look-fill\b/, 'the readable looks too');
+    assert.ok((await packageLooks()).file.endsWith('looks.min.css'), 'an inputs theme gets the minified looks');
     await assert.rejects(buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: '@method-run/nope/looks.css' }), /nope\/looks\.css does not exist, as a path from the project root or as a package file/);
     await assert.rejects(buildSite({ model, config, cwd }, out, { looks: 'looks.css' }), /site\.looks needs a theme/);
     await assert.rejects(buildSite({ model, config, cwd }, out, { theme: 'tokens.css', looks: 'tokens.css' }), /not themetron's looks\.css/);
