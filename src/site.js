@@ -264,7 +264,7 @@ export async function buildSite(project, outDir, options = {}) {
     return ` <span class="${stateClass('dot', cls)}" title="${esc(rollupText(r))}"></span>`;
   };
 
-  const layout = ({ page, title, currentId, main }) => {
+  const layout = ({ page, title, description, currentId, main }) => {
     const root = (p) => href(page, p);
     const selected = treeOrder.find((t) => currentId && inTree(model, t, currentId)) ?? treeOrder[0];
     const tabs = treeOrder.map((tree) => `<button type="button" role="tab" data-tree="${esc(tree)}" aria-selected="${tree === selected}" title="${esc(model.trees[tree].title)}">${esc(model.trees[tree].title)}</button>`).join('');
@@ -275,7 +275,7 @@ export async function buildSite(project, outDir, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(siteTitle)}</title>
-<script>try {
+${description ? `<meta name="description" content="${esc(description)}">\n` : ''}<script>try {
   const look = JSON.parse(localStorage.getItem('idk-look') || '{}');
   const html = document.documentElement;
   for (const k of ['tmMode', 'tmContrast', 'sidebar']) if (look[k]) html.dataset[k] = look[k];
@@ -420,7 +420,7 @@ ${main}
       main += `<footer class="page-footer">Source: ${src}${node.code.length ? ` · Code: ${node.code.map((c) => (sourceUrl ? `<a href="${esc(`${sourceUrl}/${c}`)}">${esc(c)}</a>` : esc(c))).join(', ')}` : ''}</footer>`;
     }
 
-    await write(page, layout({ page, title: node.title, currentId: node.id, main }));
+    await write(page, layout({ page, title: node.title, description: node.summary, currentId: node.id, main }));
   }
 
   // ── Tasks page ────────────────────────────────────────────────────
@@ -452,7 +452,7 @@ ${main}
       }
       main += '</ul></section>';
     }
-    await write(page, layout({ page, title: 'Tasks', currentId: null, main }));
+    await write(page, layout({ page, title: 'Tasks', description: `The tasks of ${siteTitle}, by page.`, currentId: null, main }));
   }
 
   // ── Glossary ──────────────────────────────────────────────────────
@@ -473,7 +473,7 @@ ${main}
         : `<dt>${nodeLink(page, e.id, esc(e.term))}</dt><dd>${esc(e.summary ?? '')}</dd>`;
     }
     main += '</dl>';
-    await write(page, layout({ page, title: 'Glossary', currentId: null, main }));
+    await write(page, layout({ page, title: 'Glossary', description: `The terms of ${siteTitle}, and the pages that define them.`, currentId: null, main }));
   }
 
   return written;

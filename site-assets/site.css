@@ -11,6 +11,7 @@
   --bg-field: var(--tm-bg-field, var(--bg-sunken));
   --text: var(--tm-fg-base, light-dark(#1d1f22, #e6e8eb));
   --text-muted: var(--tm-fg-base-muted, light-dark(#5b6168, #a3a9b0));
+  /* For edges and other parts that are not text: it passes for UI, not for text. */
   --text-faint: var(--tm-fg-base-subtle, light-dark(#8a9097, #737a82));
   --heading: var(--tm-fg-base-heading-2xl, var(--text));
   --border: var(--tm-border-base, light-dark(#e2ded7, #2c3036));
@@ -151,7 +152,8 @@ th { background: var(--bg-sunken); }
    chevron, with a gap before the child chevrons. */
 .tree {
   --row-h: var(--tm-control-height, 28px);
-  --twisty: 1.25em;
+  /* At least 24px: the twisty is the part of a branch's row that opens it (WCAG 2.5.8). */
+  --twisty: max(1.25em, 24px);
   --tree-gap: var(--tm-space-sm, 6px);
   list-style: none; margin: 0; padding: 0 0 0 var(--tree-gap);
 }
@@ -264,9 +266,9 @@ h1 { font-size: var(--tm-font-size-2xl, 2rem); line-height: 1.2; margin: 0.2em 0
 h2 { font-size: var(--tm-font-size-lg, 1.3rem); margin: 2em 0 0.6em; }
 h3 { font-size: var(--tm-font-size-md, 1.05rem); margin: 1.4em 0 0.4em; }
 .lead { font-size: 1.12rem; color: var(--text-muted); }
-.meta { color: var(--text-faint); font-size: 0.88em; margin: 0; text-transform: capitalize; }
-.crumbs { font-size: 0.88em; color: var(--text-faint); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.count { color: var(--text-faint); font-family: var(--font); font-weight: 400; font-size: 0.85em; }
+.meta { color: var(--text-muted); font-size: 0.88em; margin: 0; text-transform: capitalize; }
+.crumbs { font-size: 0.88em; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.count { color: var(--text-muted); font-family: var(--font); font-weight: 400; font-size: 0.85em; }
 
 /* Task states. Each part sets its colors in these properties: the site's own colors for its
    state, or, with a colorway class, the colorway's action tokens (and its gradient, if any). */
@@ -366,8 +368,8 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
   content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 1.5px; translate: -50% -50%;
   border-radius: 1px; background: var(--text-faint);
 }
-.body li:has(> .task-mark[data-state="dropped"]), .body li:has(> p > .task-mark[data-state="dropped"]) { color: var(--text-faint); text-decoration: line-through; }
-.body li:has(> .task-mark[data-state="deferred"]), .body li:has(> p > .task-mark[data-state="deferred"]) { color: var(--text-faint); }
+.body li:has(> .task-mark[data-state="dropped"]), .body li:has(> p > .task-mark[data-state="dropped"]) { color: var(--text-muted); text-decoration: line-through; }
+.body li:has(> .task-mark[data-state="deferred"]), .body li:has(> p > .task-mark[data-state="deferred"]) { color: var(--text-muted); }
 .tag { font-size: 0.85em; padding: 0 5px; border-radius: var(--radius-sm); background: var(--bg-sunken); color: var(--text-muted); }
 .tag.blocked { background: color-mix(in srgb, var(--ink) 15%, transparent); color: var(--ink); }
 /* A #blocked tag in the danger colorway: the theme's badge, a tint with half the shine and a
@@ -398,7 +400,7 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
 .card:hover { transform: translateY(calc(-1 * var(--tm-lift, 0px))); box-shadow: var(--tm-elevation-3, none); }
 .card > a { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .card-title { font-weight: var(--bold); }
-.kind { font-size: 0.75em; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+.kind { font-size: 0.75em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .card p { margin: 6px 0 0; font-size: 0.9em; color: var(--text-muted); }
 .card .progress { margin: 8px 0 0; }
 .card .bar { flex-basis: 120px; }
@@ -406,7 +408,7 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
 .links { padding-left: 1.2em; }
 .glossary dt { font-weight: var(--bold); margin-top: 12px; }
 .glossary dd { margin: 2px 0 0; color: var(--text-muted); }
-.page-footer { margin-top: 48px; padding-top: 12px; border-top: var(--line) solid var(--border); font-size: 0.85em; color: var(--text-faint); overflow-wrap: anywhere; }
+.page-footer { margin-top: 48px; padding-top: 12px; border-top: var(--line) solid var(--border); font-size: 0.85em; color: var(--text-muted); overflow-wrap: anywhere; }
 
 /* A theme whose action color is a gradient: link text in the gradient. The style query reads
    --tm-action-gradient, so other themes, and pages without a theme, keep solid links. */

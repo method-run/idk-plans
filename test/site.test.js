@@ -36,6 +36,9 @@ test('site: pages for nodes, groups, tasks, and glossary', async () => {
 test('site: links, task states, diagram links, and placed children', async () => {
   const { out, read } = await build({ sourceUrl: 'https://example.org/repo/src/commit/abc' });
   const gw = await read('gateway/index.html');
+  // The page's summary is its description, for search engines and link previews.
+  assert.match(gw, /<\/title>\n<meta name="description" content="The front door\.">/);
+  assert.match(await read('tasks.html'), /<meta name="description" content="The tasks of /);
   assert.match(gw, /<a href="\.\.\/">the docs<\/a>/);
   assert.match(gw, /href="https:\/\/example\.org\/repo\/src\/commit\/abc\/gateway\/src\/app\.ts"/);
   for (const s of ['done', 'doing', 'blocked', 'dropped']) assert.match(gw, new RegExp(`data-state="${s}"`));
