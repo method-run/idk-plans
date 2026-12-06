@@ -52,7 +52,7 @@ To try another theme for a moment, give it on the command line. `--theme` replac
 
 idk-plans reads a themetron **inputs file** (`.json`), and builds it with the themetron that it installs. It also reads stylesheets that **idk-themetron** made for **token contract 0.2, 0.3, 0.4, or 0.5**.
 
-| | Read | Not read |
+| Setting | Read | Not read |
 |---|---|---|
 | Maker | [idk-themetron](https://www.npmjs.com/package/@method-run/idk-themetron) 0.2 and later | Other CSS. A file that sets no `--tm-*` tokens stops the build. |
 | `site.theme` format | `css`: the tokens only. Use this one, with `site.looks`. `looks` works too: the tokens and the looks in one file. `stylesheet` also works: the tokens, the looks, and themetron's components. The site does not use the components. | `dtcg`, `tailwind`, `shadcn`, `bootstrap`, `bootstrap-css`, `mui`, and `daisyui` |
