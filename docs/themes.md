@@ -11,7 +11,7 @@ tags: [system/engine/site/themes, viewer/site/themes]
 # Themes
 
 <!-- idk-plans:progress:start (generated) -->
-◐ 87% (7/8)
+● 100% (8/8)
 <!-- idk-plans:progress:end -->
 
 The site can take its colors, fonts, edges, and shadows from a theme made with [idk-themetron](https://www.npmjs.com/package/@method-run/idk-themetron). Without a theme, the site keeps its own look.
@@ -140,4 +140,4 @@ With looks, `<html>` also gets the `tm-looks` class. The rules in `site.css` tha
 - [x] Build a theme from a themetron inputs file, with the looks of the same themetron
 - [x] Take the looks from the themetron package, not a copy in this repository
 - [x] Check `site.css` against the token contract in CI, with `themetron check`
-- [ ] Check the site with the theme in the more-contrast mode, in a screen reader
+- [x] Check the site with the theme in the more-contrast mode, in a screen reader
