@@ -1,7 +1,7 @@
 # idk-plans
 
 <!-- idk-plans:progress:start (generated) -->
-◐ 98% (53/54) · 3 deferred · 1 dropped
+◐ 98% (54/55) · 3 deferred · 1 dropped
 <!-- idk-plans:progress:end -->
 
 Keep your project's architecture and progress in Markdown files next to the code. idk-plans checks the files, keeps their generated parts current, and builds a website from them. Progress rolls up from tasks to the top of the project.
@@ -40,7 +40,7 @@ Zoom in: [Specification](./SPEC.md "spec") · [Command line](./bin/README.md "cl
 - [Specification](./SPEC.md "spec"): The format of idk-plans files. It defines nodes, trees, tasks, rollups, links, generated blocks, and the checks. · no tasks · 3 deferred
 - [How it works](./docs/how-it-works.md "how-it-works"): What idk-plans does when you run a command, step by step. The tool is deterministic, and it does not use AI or the network.
 - [Command line](./bin/README.md "cli"): Runs the commands check, fix, tree, model, site, and serve. It is the only part that reads arguments and writes to the terminal. ● 100% (6/6)
-- [Engine](./src/README.md "engine"): Reads the Markdown files, builds one model of all nodes, trees, and tasks, and checks and fixes the files from that model. ● 100% (39/39) · 1 dropped
+- [Engine](./src/README.md "engine"): Reads the Markdown files, builds one model of all nodes, trees, and tasks, and checks and fixes the files from that model. ● 100% (40/40) · 1 dropped
 - [Tested viewers](./docs/compatibility.md "compatibility"): The viewers that we test the Markdown files and the site with, and what each one shows differently. ● 100% (6/6)
 - [Release a version](./docs/release.md "release"): How a maintainer releases a new version of idk-plans. A version tag starts a workflow that stages the version on npm and makes a GitHub release. The maintainer approves the staged version.
 <!-- idk-plans:children:end -->
@@ -48,9 +48,9 @@ Zoom in: [Specification](./SPEC.md "spec") · [Command line](./bin/README.md "cl
 ## Other views
 
 <!-- idk-plans:trees:start (generated) -->
-**Viewers** ● 100% (36/36) · 1 dropped
+**Viewers** ● 100% (37/37) · 1 dropped
 
-- [Site builder](./src/site.md "site") ● 100% (18/18)
+- [Site builder](./src/site.md "site") ● 100% (19/19)
   - [Publish the site](./docs/publish-site.md "publish-site") ● 100% (2/2)
   - [Themes](./docs/themes.md "themes") ● 100% (8/8)
 - Markdown ● 100% (12/12) · 1 dropped

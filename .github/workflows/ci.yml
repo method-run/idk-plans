@@ -1,7 +1,10 @@
 name: CI
 
 on:
+  # A pull request runs CI for its branch; a push runs it for main only, so a branch push does
+  # not run it twice.
   push:
+    branches: [main]
   pull_request:
 
 jobs:

@@ -178,14 +178,18 @@ th { background: var(--bg-sunken); }
 .tree .row > a { flex: 1; min-width: 0; color: var(--text); text-decoration: none; }
 .tree .row:hover > a { color: var(--tm-on-tint-base, var(--text)); }
 .tree .row.current > a { color: var(--on-accent-soft); font-weight: var(--bold); }
-.tree summary.row { cursor: pointer; list-style: none; }
-.tree summary.row::-webkit-details-marker { display: none; }
+/* At least 24px tall, a target that WCAG 2.5.8 accepts at any font size. */
+.tree .row > a { min-height: 24px; align-content: center; }
 .tree .twisty {
   flex: none; display: inline-grid; place-items: center; width: var(--twisty); height: var(--twisty);
-  color: var(--text-faint);
+  margin: 0; padding: 0; border: 0; border-radius: var(--tm-radius-control-sm, var(--radius-sm));
+  background: none; font: inherit; color: var(--text-faint);
   transition: rotate var(--tm-duration-base, 0.15s) var(--tm-ease-standard, ease);
 }
-.tree details[open] > summary > .twisty { rotate: 90deg; }
+button.twisty { cursor: pointer; }
+/* A branch's chevron points down when its pages show. Without JS, they always show. */
+.tree .twisty[aria-expanded="true"], :root:not(.js) .tree .twisty.branch { rotate: 90deg; }
+:root.js .tree li:has(> .row > .twisty[aria-expanded="false"]) > ul { display: none; }
 .tree .twisty .icon { margin: 0; font-size: 1em; }
 /* Without the theme's icons: a chevron drawn with two edges. */
 .tree .twisty.branch:empty::before {

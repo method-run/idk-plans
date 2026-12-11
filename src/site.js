@@ -282,14 +282,15 @@ export async function buildSite(project, outDir, options = {}) {
     const item = (id, seen) => {
       const n = model.nodes.get(id);
       const kids = (t.children.get(id) ?? []).filter((k) => !seen.has(k));
-      // A row: a chevron (an empty space for a leaf), then the link. A branch's row is its
-      // <summary>, so the chevron opens and closes it.
+      // A row: a chevron (an empty space for a leaf), then the link. A branch's chevron is a
+      // button that opens and closes the pages below it (site.js). Without JS, every branch is open.
       const row = id === currentId ? 'row current' : 'row';
-      const twisty = `<span class="${kids.length ? 'twisty branch' : 'twisty'}" aria-hidden="true">${kids.length ? icon('chevron_right') : ''}</span>`;
       const link = `<a href="${esc(href(fromPage, pagePath(model, id)))}"${id === currentId ? ' aria-current="page"' : ''}>${esc(n.title)}${badgeDot(n.rollup?.[tree])}</a>`;
-      if (!kids.length) return `<li><div class="${row}">${twisty}${link}</div></li>`;
+      if (!kids.length) return `<li><div class="${row}"><span class="twisty" aria-hidden="true"></span>${link}</div></li>`;
+      const list = `tree-${tree}-${id}`;
+      const twisty = `<button type="button" class="twisty branch" aria-expanded="${open.has(id) || id === t.top}" aria-controls="${esc(list)}" aria-label="Pages in ${esc(n.title)}">${icon('chevron_right')}</button>`;
       const inner = kids.map((k) => item(k, new Set([...seen, k]))).join('');
-      return `<li><details${open.has(id) || id === t.top ? ' open' : ''}><summary class="${row}">${twisty}${link}</summary><ul>${inner}</ul></details></li>`;
+      return `<li><div class="${row}">${twisty}${link}</div><ul id="${esc(list)}">${inner}</ul></li>`;
     };
     return `<ul class="tree">${item(t.top, new Set([t.top]))}</ul>`;
   };
@@ -316,7 +317,8 @@ export async function buildSite(project, outDir, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · ${esc(siteTitle)}</title>
-${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${!localMermaid && main.includes('<pre class="mermaid"') ? `<link rel="preconnect" href="${new URL(MERMAID_URL).origin}" crossorigin>\n` : ''}<script>try {
+${description ? `<meta name="description" content="${esc(description)}">\n` : ''}${!localMermaid && main.includes('<pre class="mermaid"') ? `<link rel="preconnect" href="${new URL(MERMAID_URL).origin}" crossorigin>\n` : ''}<script>document.documentElement.classList.add('js');
+try {
   const look = JSON.parse(localStorage.getItem('idk-look') || '{}');
   const html = document.documentElement;
   for (const k of ['tmMode', 'tmContrast', 'sidebar']) if (look[k]) html.dataset[k] = look[k];
@@ -368,11 +370,13 @@ ${main}
     : `(await import('${MERMAID_URL}')).default`};
     const mode = document.documentElement.dataset.tmMode;
     const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: getComputedStyle(document.body).fontFamily });
+    // In the dark theme, Mermaid's arrow labels are 4.4:1. A darker label background makes them 4.5:1 or more.
+    mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', themeVariables: dark ? { edgeLabelBackground: '#404040' } : {}, securityLevel: 'strict', fontFamily: getComputedStyle(document.body).fontFamily });
     await mermaid.run({ nodes: blocks });
     // A phone does not shrink a diagram below this width (site.css).
     for (const svg of document.querySelectorAll('pre.mermaid svg')) svg.style.setProperty('--natural-width', svg.viewBox.baseVal.width + 'px');
     window.idkLinkDiagrams?.();
+    window.idkScrollers?.();
   }
 </script>
 </body>

@@ -1,4 +1,4 @@
-// idk-plans site: tree tabs, mobile menu, search, and clickable diagram boxes.
+// idk-plans site: tree tabs and branches, mobile menu, search, and clickable diagram boxes.
 (() => {
   const root = window.IDK_ROOT || './';
 
@@ -19,6 +19,12 @@
   try { saved = localStorage.getItem('idk-tree'); } catch { /* ignore */ }
   const savedHasPage = saved && panels.find((p) => p.dataset.tree === saved)?.querySelector('[aria-current="page"]');
   select(savedHasPage ? saved : here?.dataset.tree || current);
+
+  // Tree branches: the chevron opens and closes the pages below it.
+  document.addEventListener('click', (e) => {
+    const twisty = e.target.closest('.tree button.twisty');
+    if (twisty) twisty.setAttribute('aria-expanded', String(twisty.getAttribute('aria-expanded') !== 'true'));
+  });
 
   // Mobile menu.
   const menu = document.querySelector('.menu');
@@ -178,6 +184,18 @@
       remember('sidebarWidth', 0);
     });
   }
+
+  // A code block, diagram, or table that scrolls sideways takes the keyboard focus, so the arrow keys
+  // scroll it. Called again after Mermaid draws, and when the window changes size.
+  window.idkScrollers = () => {
+    for (const box of document.querySelectorAll('main :is(pre, table)')) {
+      if (box.scrollWidth > box.clientWidth) box.setAttribute('tabindex', '0');
+      else box.removeAttribute('tabindex');
+    }
+  };
+  window.idkScrollers();
+  let resizing = null;
+  window.addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(window.idkScrollers, 200); });
 
   // Make diagram boxes that name a page into links (called after Mermaid renders).
   window.idkLinkDiagrams = () => {

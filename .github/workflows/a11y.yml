@@ -1,0 +1,34 @@
+name: Accessibility
+
+# Checks the built site with axe (npm run test:a11y). It runs only when a change can alter the
+# site, so a change to the plans or the engine does not wait for it.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'src/site.js'
+      - 'src/serve.js'
+      - 'src/theme.js'
+      - 'site-assets/**'
+      - 'docs/theme.inputs.json'
+      - 'test/a11y.js'
+      - 'test/fixtures/**'
+      - 'package-lock.json'
+      - '.github/workflows/a11y.yml'
+  pull_request:
+    paths: *paths
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - run: npm ci
+
+      # The runner has Google Chrome, so nothing is downloaded.
+      - run: npm run test:a11y

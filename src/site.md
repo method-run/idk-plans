@@ -11,7 +11,7 @@ tags: [system/engine/site, viewer/site]
 # Site builder
 
 <!-- idk-plans:progress:start (generated) -->
-● 100% (18/18)
+● 100% (19/19)
 <!-- idk-plans:progress:end -->
 
 The site shows the same pages as the Markdown files, with more ways to move around. It needs no server, so you can open it from a folder or put it on any static host.
@@ -31,7 +31,9 @@ The site is static files, so any static host can serve it. See [Publish the site
 
 It renders Markdown with `marked`. Links to nodes go to their pages. Links to other files go to `site.sourceUrl`, if it is set.
 
-[site-assets/](../site-assets/) holds the stylesheet and the browser script. The script makes boxes in Mermaid diagrams into links, and runs the search and the sidebar tabs.
+[site-assets/](../site-assets/) holds the stylesheet and the browser script. The script makes boxes in Mermaid diagrams into links, and runs the search, the sidebar tabs, and the chevrons that open and close the sidebar's branches. Without the script, every branch stays open.
+
+`npm run test:a11y` checks the built site with axe, in the installed Google Chrome, against the WCAG 2.2 A and AA rules. It checks this project's docs and the test fixture, in light and dark, in more contrast, and on a phone with the menu open. CI runs it when a change can alter the site: the site builder, its assets, the theme, or the packages.
 
 [src/serve.js](serve.js) `serveSite` builds the site into a temporary folder, and serves it with `node:http`. It watches the project with `fs.watch`, and builds again 100 ms after a Markdown file or the configuration changes. Each build goes into a new folder, so a request never gets a half-built site. Each HTML page gets a short script that listens for server-sent events, and reloads the page after a build. When `check` finds an error, `serve` does not build: the last good site stays up, with the errors across the top of the page. Warnings show in a closed box at the bottom. Both use the same text as `check` ([src/problems.js](problems.js)). `serve` does not write to the project, and does not run `fix`.
 
@@ -50,4 +52,5 @@ Mermaid runs in the browser, with `securityLevel: 'strict'`. By default, pages l
 - [x] Serve the site while you work, and reload it when a file changes
 - [x] Check the layout on a phone
 - [x] Give the site a theme with more character: type, color, and spacing. The current style is plain.
+- [x] Check the site with axe in CI
 - [x] On a phone, keep each diagram at its natural width, and let readers scroll it sideways inside its box. Now it shrinks to fit, and its labels are too small to read.

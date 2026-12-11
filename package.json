@@ -32,6 +32,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
+    "test:a11y": "node test/a11y.js",
     "docs:check": "node bin/idk-plans.js check --strict --quiet",
     "css:check": "themetron check site-assets/site.css",
     "docs:site": "node bin/idk-plans.js site --out _site",
@@ -45,5 +46,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright-core": "^1.66.0"
   }
 }
