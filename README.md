@@ -42,7 +42,7 @@ Zoom in: [Specification](./SPEC.md "spec") · [Command line](./bin/README.md "cl
 - [Command line](./bin/README.md "cli"): Runs the commands check, fix, tree, model, site, and serve. It is the only part that reads arguments and writes to the terminal. ● 100% (6/6)
 - [Engine](./src/README.md "engine"): Reads the Markdown files, builds one model of all nodes, trees, and tasks, and checks and fixes the files from that model. ● 100% (40/40) · 1 dropped
 - [Tested viewers](./docs/compatibility.md "compatibility"): The viewers that we test the Markdown files and the site with, and what each one shows differently. ● 100% (6/6)
-- [Release a version](./docs/release.md "release"): How a maintainer releases a new version of idk-plans. A version tag starts a workflow that stages the version on npm and makes a GitHub release. The maintainer approves the staged version.
+- [Release a version](./docs/release.md "release"): How a maintainer releases a new version of idk-plans. A pull request changes the version. When it lands on main, a workflow tags it, makes a GitHub release, and stages it on npm. The maintainer approves it.
 <!-- idk-plans:children:end -->
 
 ## Other views
@@ -114,6 +114,8 @@ npx idk-plans check --strict --quiet
 ```
 
 Turn them on with `git config core.hooksPath .githooks`.
+
+This repository has its own copies in [.githooks/](./.githooks/). They run the tool from `bin/`, and the pre-push hook also runs the tests. CI runs all the checks on each pull request, and again in the merge queue. See [Release a version](./docs/release.md "release") for the ruleset on `main`.
 
 ## Site
 

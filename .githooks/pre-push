@@ -1,0 +1,6 @@
+#!/bin/sh
+# Quick checks before a push: the docs tree, then the tests on this machine's Node. CI runs
+# everything on each pull request, and again in the merge queue. git push --no-verify skips this.
+node bin/idk-plans.js check --strict --quiet || exit 1
+out=$(npm test 2>&1) || { echo "$out" | tail -60; echo "The tests failed, so the push stopped."; exit 1; }
+echo "$out" | grep -E '^# (pass|fail) '
