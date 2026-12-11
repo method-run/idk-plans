@@ -1,29 +1,97 @@
+# Check each pull request, each merge queue group, and each push to main: the tests on each Node
+# version that package.json supports, the docs tree and the site build, the site's
+# accessibility, and the version of a release. A pull request runs the checks on its own
+# commits. The merge queue runs them again on the pull request rebased onto main, so the result
+# that lands has passed too. The repository is public, so these runs are free.
 name: CI
 
 on:
-  # A pull request runs CI for its branch; a push runs it for main only, so a branch push does
-  # not run it twice.
+  pull_request:
+  merge_group:
   push:
     branches: [main]
-  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run for its older commit. Each merge queue group has
+# its own ref, so groups do not stop each other.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    name: Test on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        node-version: ['22', '24']
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
-
+          node-version: ${{ matrix.node }}
+          cache: npm
       - run: npm ci
-
       - run: npm test
 
+  docs-and-site:
+    name: Docs and site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
       - run: npm run docs:check
-
       - run: npm run css:check
+      - run: npm run docs:site
+
+  # axe's WCAG 2.2 A and AA rules on the built site (npm run test:a11y), in the runner's Google
+  # Chrome. It takes about 30 seconds, so it runs only when a change can alter the site. Other
+  # changes pass at once, so the check can still be required.
+  a11y:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          paths='^(src/(site|serve|theme)\.js|site-assets/|docs/theme\.inputs\.json|test/a11y\.js|test/fixtures/|package-lock\.json|\.github/workflows/ci\.yml)'
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null || git diff --name-only "$BASE" HEAD | grep -qE "$paths"; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No change can alter the site: nothing to check."
+          fi
+      - if: steps.changed.outputs.site
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - if: steps.changed.outputs.site
+        run: npm ci
+      - if: steps.changed.outputs.site
+        run: npm run test:a11y
+
+  # A pull request that changes the version is a release: the version must be above every
+  # version on npm. Other pull requests pass at once. Not on a push to main.
+  release:
+    name: Release version
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node scripts/release-check.js "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
