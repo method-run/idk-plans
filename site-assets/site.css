@@ -624,6 +624,8 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
   .top-links { display: none; }
   .search { width: auto; flex: 1; }
   h1 { font-size: var(--tm-font-size-xl, 1.6rem); }
+  /* A diagram keeps its natural width, so its labels stay readable. Its box scrolls sideways. */
+  pre.mermaid svg { min-width: var(--natural-width); }
 }
 
 .tree-overview ul { list-style: none; padding-left: 16px; margin: 2px 0; border-left: 1px solid var(--border); }
