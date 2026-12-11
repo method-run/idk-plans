@@ -370,6 +370,8 @@ ${main}
     const dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'neutral', securityLevel: 'strict', fontFamily: getComputedStyle(document.body).fontFamily });
     await mermaid.run({ nodes: blocks });
+    // A phone does not shrink a diagram below this width (site.css).
+    for (const svg of document.querySelectorAll('pre.mermaid svg')) svg.style.setProperty('--natural-width', svg.viewBox.baseVal.width + 'px');
     window.idkLinkDiagrams?.();
   }
 </script>

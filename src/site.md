@@ -11,7 +11,7 @@ tags: [system/engine/site, viewer/site]
 # Site builder
 
 <!-- idk-plans:progress:start (generated) -->
-◐ 94% (17/18)
+● 100% (18/18)
 <!-- idk-plans:progress:end -->
 
 The site shows the same pages as the Markdown files, with more ways to move around. It needs no server, so you can open it from a folder or put it on any static host.
@@ -50,4 +50,4 @@ Mermaid runs in the browser, with `securityLevel: 'strict'`. By default, pages l
 - [x] Serve the site while you work, and reload it when a file changes
 - [x] Check the layout on a phone
 - [x] Give the site a theme with more character: type, color, and spacing. The current style is plain.
-- [ ] On a phone, keep each diagram at its natural width, and let readers scroll it sideways inside its box. Now it shrinks to fit, and its labels are too small to read.
+- [x] On a phone, keep each diagram at its natural width, and let readers scroll it sideways inside its box. Now it shrinks to fit, and its labels are too small to read.
