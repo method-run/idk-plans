@@ -48,6 +48,9 @@ test('site: links, task states, diagram links, and placed children', async () =>
   const home = await read('index.html');
   assert.match(home, /<span class="sr-only">Progress: 1 of 3 tasks done, 33%, from 1 child page\. 1 blocked, 1 dropped\.<\/span>/);
   assert.match(home, /<span class="sr-only">Progress: 1 of 3 tasks done, 33%, from its own tasks\. 1 blocked, 1 dropped\.<\/span>/);
+  // A branch's chevron is a button next to its link, not a <summary> around it (no nested controls).
+  assert.match(gw, /<li><div class="row"><button type="button" class="twisty branch" aria-expanded="true" aria-controls="tree-system-demo" aria-label="Pages in [^"]+"><\/button><a href="\.\.\/">[^]*?<\/a><\/div><ul id="tree-system-demo">/);
+  assert.doesNotMatch(gw, /<summary class="row/);
   // Without a summary: the first paragraph of the body; for a group with no file, its pages.
   assert.match(await read('index.html'), /<meta name="description" content="Intro\.">/);
   assert.match(await read('security/index.html'), /<meta name="description" content="Security in [^:"]+: Auth\.">/);
