@@ -11,7 +11,7 @@ tags: [system/engine/site, viewer/site]
 # Site builder
 
 <!-- idk-plans:progress:start (generated) -->
-● 100% (19/19)
+● 100% (20/20)
 <!-- idk-plans:progress:end -->
 
 The site shows the same pages as the Markdown files, with more ways to move around. It needs no server, so you can open it from a folder or put it on any static host.
@@ -27,7 +27,7 @@ The site is static files, so any static host can serve it. See [Publish the site
 <details>
 <summary>How it works</summary>
 
-[src/site.js](site.js) `buildSite` writes one page for each node, virtual node, and tree top. It also writes a Tasks page, a Glossary page, and a search index. Every link is relative.
+[src/site.js](site.js) `buildSite` writes one page for each node, virtual node, and tree top. It also writes a Tasks page, an Index page of every title and alias, and a search index. Each heading has the id that GitHub gives it, and a link to another page keeps its `#anchor`. Every link is relative.
 
 It renders Markdown with `marked`. Links to nodes go to their pages. Links to other files go to `site.sourceUrl`, if it is set.
 
@@ -47,7 +47,8 @@ Mermaid runs in the browser, with `securityLevel: 'strict'`. By default, pages l
 
 - [x] Make diagram boxes into links
 - [x] Show a sidebar for each tree, and search
-- [x] List open tasks, and a glossary
+- [x] List open tasks, and an index of titles and aliases
+- [x] Give each heading the id that GitHub gives it, and keep the `#anchor` on a link to another page
 - [x] Use the project's own Mermaid, so diagrams work offline
 - [x] Serve the site while you work, and reload it when a file changes
 - [x] Check the layout on a phone

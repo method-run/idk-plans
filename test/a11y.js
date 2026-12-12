@@ -12,7 +12,7 @@ import { serveSite } from '../src/serve.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const SITES = [
-  { cwd: ROOT, pages: ['/', '/engine/', '/site/', '/spec/', '/themes/', '/tasks.html', '/glossary.html'] },
+  { cwd: ROOT, pages: ['/', '/engine/', '/site/', '/spec/', '/themes/', '/tasks.html', '/pages.html'] },
   { cwd: path.join(ROOT, 'test/fixtures/basic'), pages: ['/', '/gateway/', '/tasks.html'] },
 ];
 

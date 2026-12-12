@@ -15,9 +15,9 @@ const files = {
   'gateway/README.md': '---\nid: gateway\ntitle: Gateway\nsummary: The front door.\nparent: demo\nparents:\n  concern: security.auth\ncode: [gateway/src]\n---\n# Gateway\n\nSee [the docs](../README.md "demo") and [code](src/app.ts). Tag with `#blocked`.\n\n- [x] Done thing\n- [/] Doing thing\n- [ ] Waiting thing #blocked on the router\n- [-] Dropped thing\n',
 };
 
-async function build(options) {
+async function build(options, docs = files) {
   const config = resolveConfig({ root: { file: 'README.md', id: 'demo' }, trees: { system: { primary: true }, concern: { title: 'Concerns' } } });
-  const parsed = Object.entries(files).map(([f, t]) => parseMarkdown(f, t));
+  const parsed = Object.entries(docs).map(([f, t]) => parseMarkdown(f, t));
   const model = buildModel({ config, parsed, exists: () => true });
   const out = await mkdtemp(path.join(tmpdir(), 'idk-site-'));
   const pages = await buildSite({ model, config, cwd: '/' }, out, options);
@@ -25,11 +25,35 @@ async function build(options) {
   return { out, pages, read };
 }
 
-test('site: pages for nodes, groups, tasks, and glossary', async () => {
-  const { out, pages } = await build();
-  for (const p of ['index.html', 'gateway/index.html', 'security/index.html', 'concern/index.html', 'tasks.html', 'glossary.html']) {
+test('site: pages for nodes, groups, tasks, and the index', async () => {
+  const { out, pages, read } = await build();
+  for (const p of ['index.html', 'gateway/index.html', 'security/index.html', 'concern/index.html', 'tasks.html', 'pages.html']) {
     assert.ok(pages.includes(p), p);
   }
+  const index = await read('pages.html');
+  assert.match(index, /<h1>Index<\/h1>/);
+  assert.match(index, /<dl class="page-index">/);
+  assert.match(await read('index.html'), /<a href="pages\.html">Index<\/a>/);
+  // The old address sends readers on to the index.
+  assert.match(await read('glossary.html'), /<meta http-equiv="refresh" content="0; url=pages\.html">/);
+  await rm(out, { recursive: true });
+});
+
+test('site: headings have GitHub ids, and links to them keep the anchor', async () => {
+  const docs = {
+    'README.md': '# Demo\n\n## Contact card\n\nText.\n\n## Who *can* come in? (Doors)\n\n## Contact card\n',
+    'gateway/README.md': '---\nid: gateway\ntitle: Gateway\nsummary: The front door.\nparent: demo\n---\n# Gateway\n\n'
+      + 'By id: card<sup>[?](../README.md#contact-card "demo")</sup>. By path: [doors](../README.md#who-can-come-in-doors).\n',
+  };
+  const { out, read } = await build({}, docs);
+  const root = await read('index.html');
+  assert.match(root, /<h2 id="contact-card">Contact card<\/h2>/);
+  assert.match(root, /<h2 id="who-can-come-in-doors">Who <em>can<\/em> come in\? \(Doors\)<\/h2>/);
+  // A repeated heading gets -1, as on GitHub.
+  assert.match(root, /<h2 id="contact-card-1">Contact card<\/h2>/);
+  const gw = await read('gateway/index.html');
+  assert.match(gw, /<sup><a href="\.\.\/#contact-card">\?<\/a><\/sup>/);
+  assert.match(gw, /<a href="\.\.\/#who-can-come-in-doors">doors<\/a>/);
   await rm(out, { recursive: true });
 });
 
