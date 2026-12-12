@@ -412,8 +412,8 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
 .card .bar { flex-basis: 120px; }
 .view { margin-bottom: 18px; }
 .links { padding-left: 1.2em; }
-.glossary dt { font-weight: var(--bold); margin-top: 12px; }
-.glossary dd { margin: 2px 0 0; color: var(--text-muted); }
+.page-index dt { font-weight: var(--bold); margin-top: 12px; }
+.page-index dd { margin: 2px 0 0; color: var(--text-muted); }
 .page-footer { margin-top: 48px; padding-top: 12px; border-top: var(--line) solid var(--border); font-size: 0.85em; color: var(--text-muted); overflow-wrap: anywhere; }
 
 /* A theme whose action color is a gradient: link text in the gradient. The style query reads

@@ -28,6 +28,22 @@ const COLORWAY_ICONS = { info: 'info', success: 'check_circle', warning: 'warnin
 const esc = (s) => String(s ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// A heading id as GitHub makes it: the heading's text in lower case, without
+// punctuation, and with each space made a hyphen.
+const slug = (html) => html
+  .replace(/<[^>]*>/g, '')
+  .replace(/&(amp|lt|gt|quot|#39);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[e])
+  .toLowerCase()
+  .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+  .replace(/ /g, '-');
+
+// GitHub adds -1, -2, and so on to a repeated id on the same page.
+const uniqueSlug = (seen, id) => {
+  const n = seen.get(id) ?? 0;
+  seen.set(id, n + 1);
+  return n === 0 ? id : `${id}-${n}`;
+};
+
 /** Show #blocked as a tag, except inside code. `theme` is the class of the danger colorway, if any. */
 function tagBlocked(html, theme) {
   const cls = theme ? `tag blocked ${theme}` : 'tag blocked';
@@ -175,9 +191,9 @@ export async function buildSite(project, outDir, options = {}) {
   await writeFile(path.join(outDir, 'assets', 'search-index.js'),
     `window.IDK_INDEX = ${JSON.stringify(index)};\n`);
 
-  const nodeLink = (fromPage, id, text) => {
+  const nodeLink = (fromPage, id, text, anchor = '') => {
     const n = model.nodes.get(id);
-    return `<a href="${esc(href(fromPage, pagePath(model, id)))}">${text ?? esc(n?.title ?? id)}</a>`;
+    return `<a href="${esc(href(fromPage, pagePath(model, id)) + anchor)}">${text ?? esc(n?.title ?? id)}</a>`;
   };
 
   // ── Markdown rendering ────────────────────────────────────────────
@@ -221,8 +237,15 @@ export async function buildSite(project, outDir, options = {}) {
     }
 
     const md = new Marked({ gfm: true });
+    const headingIds = new Map();
     md.use({
       renderer: {
+        // Ids as GitHub makes them, so a link to `page.md#heading` works on GitHub and here.
+        heading(token) {
+          const text = this.parser.parseInline(token.tokens);
+          const id = uniqueSlug(headingIds, slug(text));
+          return `<h${token.depth} id="${esc(id)}">${text}</h${token.depth}>\n`;
+        },
         // Callouts (`> [!note]- Title`) are the second form of a collapsible section.
         blockquote(token) {
           const m = token.text.match(/^\[!([\w-]+)\]([+-]?)[ \t]*(.*)(?:\n|$)/);
@@ -238,18 +261,20 @@ export async function buildSite(project, outDir, options = {}) {
         },
         link(token) {
           const text = this.parser.parseInline(token.tokens);
-          const t = token.title != null ? model.labels.get(normalizeLabel(token.title)) : null;
-          if (t) return nodeLink(fromPage, t, text);
           const target = token.href;
+          const hash = target.indexOf('#');
+          const anchor = hash > 0 ? target.slice(hash) : '';
+          const t = token.title != null ? model.labels.get(normalizeLabel(token.title)) : null;
+          if (t) return nodeLink(fromPage, t, text, anchor);
           if (/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(target)) {
             return `<a href="${esc(target)}">${text}</a>`;
           }
-          const [p, anchor = ''] = target.split('#');
+          const [p] = target.split('#');
           let rel;
           try { rel = path.posix.normalize(path.posix.join(path.posix.dirname(node.file), decodeURIComponent(p))); } catch { rel = p; }
           const linked = model.byFile.get(rel) ?? model.byFile.get(path.posix.join(rel, 'README.md'));
-          if (linked) return nodeLink(fromPage, linked.id, text);
-          if (sourceUrl) return `<a class="source" href="${esc(`${sourceUrl}/${rel}${anchor ? `#${anchor}` : ''}`)}">${text}</a>`;
+          if (linked) return nodeLink(fromPage, linked.id, text, anchor);
+          if (sourceUrl) return `<a class="source" href="${esc(`${sourceUrl}/${rel}${anchor}`)}">${text}</a>`;
           return `<span class="source">${text}</span>`;
         },
         code(token) {
@@ -333,7 +358,7 @@ ${theme.fonts.map((url) => `<link rel="stylesheet" href="${esc(url)}">\n`).join(
 <header class="topbar" data-tm-mode="dark">
   <button type="button" class="${classes('menu', look('quiet'))}" aria-label="Show navigation" aria-expanded="false">${icon('menu') || '☰'}</button>
   <a class="site-title" href="${root('index.html')}">${esc(siteTitle)}</a>
-  <nav class="top-links"><a href="${root('tasks.html')}">Tasks</a><a href="${root('glossary.html')}">Glossary</a></nav>
+  <nav class="top-links"><a href="${root('tasks.html')}">Tasks</a><a href="${root('pages.html')}">Index</a></nav>
   <div class="search"><input type="search"${theme?.looks ? ` class="${look('field')}"` : ''} placeholder="Search pages" aria-label="Search pages"><ul class="results" hidden></ul></div>
 </header>
 <div class="shell">
@@ -504,9 +529,11 @@ ${main}
     await write(page, layout({ page, title: 'Tasks', description: `The tasks of ${siteTitle}, by page.`, currentId: null, main }));
   }
 
-  // ── Glossary ──────────────────────────────────────────────────────
+  // ── Index ─────────────────────────────────────────────────────────
+  // Every page title and alias. A project's own glossary page can then use the name
+  // "Glossary" for its terms.
   {
-    const page = 'glossary.html';
+    const page = 'pages.html';
     const entries = [];
     for (const n of model.nodes.values()) {
       entries.push({ term: n.title, id: n.id, summary: n.summary });
@@ -515,14 +542,20 @@ ${main}
       }
     }
     entries.sort((a, b) => a.term.localeCompare(b.term, undefined, { sensitivity: 'base' }));
-    let main = '<h1>Glossary</h1><p class="lead">Every page and every other name for it. Each term has one home page.</p><dl class="glossary">';
+    let main = '<h1>Index</h1><p class="lead">Every page and every other name for it. Each term has one home page.</p><dl class="page-index">';
     for (const e of entries) {
       main += e.see
         ? `<dt>${esc(e.term)}</dt><dd>See ${nodeLink(page, e.id, esc(e.see))}.</dd>`
         : `<dt>${nodeLink(page, e.id, esc(e.term))}</dt><dd>${esc(e.summary ?? '')}</dd>`;
     }
     main += '</dl>';
-    await write(page, layout({ page, title: 'Glossary', description: `The terms of ${siteTitle}, and the pages that define them.`, currentId: null, main }));
+    await write(page, layout({ page, title: 'Index', description: `Every page of ${siteTitle}, and the other names for each page.`, currentId: null, main }));
+
+    // The Index was glossary.html before 0.5. Keep old links working.
+    await write('glossary.html', '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Index</title>'
+      + '<meta name="robots" content="noindex"><link rel="canonical" href="pages.html">'
+      + '<meta http-equiv="refresh" content="0; url=pages.html"></head>'
+      + '<body><p>The index moved to <a href="pages.html">pages.html</a>.</p></body></html>\n');
   }
 
   return written;

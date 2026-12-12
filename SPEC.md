@@ -69,7 +69,7 @@ kind: module                    # optional, see 3.3
 status: todo                    # optional, see 5.4
 code:                           # optional, paths from the project root
   - gateway/server/src/trust/
-aliases: [trusted peers]        # optional, other names for search and the glossary
+aliases: [trusted peers]        # optional, other names for search and the index
 order: 2                        # optional, position among siblings
 ---
 ```
@@ -595,7 +595,7 @@ Recommended setup:
 - The sidebar shows every tree. Search finds pages by title, alias, summary, and id.
 - In Mermaid diagrams, each box whose id is a node id links to that node's page.
 - `children` and `trees` blocks are drawn by the site in the same place. `progress` and `zoom` blocks are not shown, because the page header and the diagram links replace them.
-- A Tasks page lists every open task by state, and a Glossary page lists every title and alias.
+- A Tasks page lists every open task by state, an Index page lists every title and alias, and each heading has the id that GitHub gives it, so a link to `page.md#heading` works on both.
 - Links to files that are not nodes go to `site.sourceUrl`, if it is set.
 - Pages load Mermaid from a CDN. With `"site": { "mermaid": "local" }`, the site copies the project's own `mermaid` package instead, so diagrams work offline.
 - With `site.theme`, the site loads a themetron theme (an inputs file, which it builds, or the `css` format, for [token contract 0.2 to 0.5](https://method-run.github.io/idk-themetron/schema/0.5.0/tokens.manifest.json)) before its own stylesheet, and takes its colors, fonts, edges, and shadows from it. Task states and callouts take the colors of the theme's `success`, `warning`, `danger`, `info`, and `important` themes, when the theme has them. With `site.looks`, or a theme in the `looks` format, the site's parts wear themetron's looks. Without a theme, the site keeps its own look.
