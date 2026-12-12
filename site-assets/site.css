@@ -5,6 +5,7 @@
    tokens of its colorway only when it has that class (the [class*=" theme-"] rules below). */
 :root {
   color-scheme: light dark;
+  --topbar: 56px;
   --bg: var(--tm-bg-canvas, light-dark(#fbfaf8, #15171a));
   --bg-raised: var(--tm-bg-surface, light-dark(#ffffff, #1c1f23));
   --bg-sunken: var(--tm-bg-sunken, light-dark(#f2f0ec, #111316));
@@ -45,7 +46,8 @@
 [data-tm-mode="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* The top bar stays on screen, so a link to a heading must not scroll the heading under it. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--topbar) + 16px); }
 body {
   margin: 0;
   background: var(--bg);
@@ -82,7 +84,7 @@ th { background: var(--bg-sunken); }
 .topbar {
   position: sticky; top: 0; z-index: 5; color: var(--text);
   display: flex; align-items: center; gap: 16px;
-  height: 56px; padding: 0 16px;
+  height: var(--topbar); padding: 0 16px;
   background: var(--bg-raised); border-bottom: var(--panel-line) solid var(--panel-border);
 }
 .site-title { font-family: var(--font-heading); font-weight: var(--bold); color: var(--text); white-space: nowrap; }
@@ -111,7 +113,7 @@ th { background: var(--bg-sunken); }
 /* Shell */
 .shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); }
 .sidebar {
-  position: sticky; top: 56px; height: calc(100vh - 56px);
+  position: sticky; top: var(--topbar); height: calc(100vh - var(--topbar));
   display: flex; flex-direction: column;
   border-right: var(--line) solid var(--border); font-size: 0.92em;
   background: var(--bg); color: var(--text);
@@ -618,7 +620,7 @@ pre.mermaid g.linked:hover circle, pre.mermaid g.linked:hover path { stroke: var
   .shell { grid-template-columns: minmax(0, 1fr); }
   .menu { display: block; }
   .sidebar {
-    display: none; position: fixed; inset: 56px 0 0 0; z-index: 4; height: auto;
+    display: none; position: fixed; inset: var(--topbar) 0 0 0; z-index: 4; height: auto;
     background: var(--bg-raised); border-right: 0;
   }
   .nav-open .sidebar { display: flex; }
