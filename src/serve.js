@@ -4,9 +4,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadProject, checkBuild } from './index.js';
+import { loadProject, checkBuild, writeProgressNote } from './index.js';
 import { buildSite, ASSETS } from './site.js';
-import { CONFIG_FILE } from './config.js';
+import { CONFIG_FILE, PROGRESS_NOTE } from './config.js';
 import { LABELS, problemText, countText } from './problems.js';
 
 const EVENTS = '/__idk-plans/events';
@@ -66,12 +66,14 @@ const WAITING = '<!doctype html>\n<meta charset="utf-8">\n<title>idk-plans</titl
 function isWatched(file) {
   const parts = file.split(/[\\/]/);
   if (parts.some((p) => p === 'node_modules' || p === '.git')) return false;
+  // serve writes the progress note itself, so a change to it must not start a build.
+  if (file === PROGRESS_NOTE) return false;
   return file.endsWith('.md') || file === CONFIG_FILE;
 }
 
 /**
  * Build the site, serve it, and rebuild it when a Markdown file or the configuration changes.
- * Open pages reload after each build. The site is built in a temporary folder; the project is not changed.
+ * Open pages reload after each build. The site is built in a temporary folder. In the project, only the progress note changes.
  * Returns { url, close }.
  */
 export async function serveSite(cwd, options = {}) {
@@ -129,6 +131,7 @@ export async function serveSite(cwd, options = {}) {
       watchStyles([site.theme, site.looks].filter(Boolean).map((f) => path.resolve(cwd, f)));
       const { errors, warnings } = checkBuild(project);
       if (errors.length) return { errors, warnings };
+      await writeProgressNote(project);
       next = await mkdtemp(path.join(tmpdir(), 'idk-plans-serve-'));
       const pages = await buildSite(project, next, siteOptions);
       const old = outDir;

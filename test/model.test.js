@@ -150,7 +150,7 @@ test('fix writes blocks, turns id references into inline links, corrects marks, 
   assert.match(fixed, /See \[the b page\]\(\.\/b\.md "b"\), \[Bee\]\(\.\/b\.md "b"\), `\[b\]`, and \[moved\]\(\.\/b\.md#part "b"\)\./);
   assert.match(fixed, /- \[x\] parent/);
   assert.match(fixed, /Zoom in: \[Bee\]\(\.\/b\.md "b"\)/);
-  assert.match(fixed, /idk-plans:progress:start/);
+  assert.doesNotMatch(fixed, /idk-plans:progress/);
   assert.doesNotMatch(fixed, /idk-plans:refs/);
   // A link whose title is an id is managed: a stale path is fixed, not reported as broken.
   assert.ok(!m1.problems.some((p) => p.rule === 'broken-link'));

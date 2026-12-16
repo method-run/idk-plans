@@ -3,7 +3,12 @@ import path from 'node:path';
 
 export const CONFIG_FILE = 'idk-plans.config.json';
 
+// A local note with every rollup, for reading the docs in an editor or a notes app.
+// fix and serve write it. It is not a node, and projects do not commit it.
+export const PROGRESS_NOTE = 'PROGRESS.md';
+
 export const DEFAULT_EXCLUDE = [
+  PROGRESS_NOTE,
   '**/node_modules/**',
   '**/dist/**',
   '**/build/**',
@@ -90,6 +95,10 @@ export function resolveConfig(raw = {}) {
   if (!['never', 'preserve'].includes(proseWrap)) {
     throw new Error(`${CONFIG_FILE}: "proseWrap" must be "never" or "preserve"`);
   }
+  const rollupsInFiles = raw.rollupsInFiles ?? false;
+  if (typeof rollupsInFiles !== 'boolean') {
+    throw new Error(`${CONFIG_FILE}: "rollupsInFiles" must be true or false`);
+  }
   return {
     include: raw.include ?? ['**/*.md'],
     exclude: [...DEFAULT_EXCLUDE, ...(raw.exclude ?? [])],
@@ -98,6 +107,7 @@ export function resolveConfig(raw = {}) {
     primaryTree: primaries[0],
     tags: raw.tags ?? true,
     proseWrap,
+    rollupsInFiles,
     site: siteConfig(raw.site ?? {}),
     rules,
   };

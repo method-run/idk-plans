@@ -5,3 +5,4 @@ node_modules/
 !.obsidian/appearance.json
 !.obsidian/snippets/
 _site/
+PROGRESS.md

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { serveSite } from '../src/serve.js';
@@ -44,6 +44,8 @@ test('serve: serves the site with live reload, and rebuilds when a file changes'
     await reloaded;
     page = await (await fetch(server.url)).text();
     assert.match(page, /Second version\./);
+    // Each good build writes the progress note.
+    assert.match(await readFile(path.join(dir, 'PROGRESS.md'), 'utf8'), /^# Progress\n/);
 
     const failed = nextEvent(await fetch(`${server.url}__idk-plans/events`), 'problems');
     await writeFile(path.join(dir, 'idk-plans.config.json'), '{ not json');

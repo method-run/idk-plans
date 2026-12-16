@@ -34,8 +34,13 @@ function linkFor(model, fromFile, node) {
   return node.virtual ? node.title : nodeLink(model, fromFile, node.id, node.title);
 }
 
-function withBadge(text, r) {
-  const badge = rollupText(r);
+// Counts in files change with every ticked task, so two branches that tick
+// different tasks conflict on them. So the site shows them, and the files do not,
+// unless `rollupsInFiles: true` (deprecated; to be removed).
+const fileRollup = (model, r) => (model.config?.rollupsInFiles === true ? rollupText(r) : '');
+
+function withBadge(model, text, r) {
+  const badge = fileRollup(model, r);
   return badge ? `${text} ${badge}` : text;
 }
 
@@ -48,7 +53,7 @@ function renderChildren(model, id, fromFile) {
       const node = nodes.get(kid);
       const pad = '  '.repeat(depth);
       const summary = node.summary ? `: ${node.summary}` : '';
-      out.push(`${pad}- ${linkFor(model, fromFile, node)}${summary}${rollupText(node.rollup?.[primary]) ? ` ${rollupText(node.rollup[primary])}` : ''}`);
+      out.push(`${pad}- ${withBadge(model, `${linkFor(model, fromFile, node)}${summary}`, node.rollup?.[primary])}`);
       if (node.virtual) walk(kid, depth + 1, new Set([...seen, kid]));
     }
   };
@@ -63,13 +68,13 @@ function renderTrees(model, fromFile) {
     if (name === primary) continue;
     const top = nodes.get(tree.top);
     if (out.length) out.push('');
-    out.push(withBadge(`**${tree.title}**`, top?.rollup?.[name]));
+    out.push(withBadge(model, `**${tree.title}**`, top?.rollup?.[name]));
     out.push('');
     const walk = (id, depth, seen) => {
       for (const kid of tree.children.get(id) ?? []) {
         if (seen.has(kid)) continue;
         const node = nodes.get(kid);
-        out.push(`${'  '.repeat(depth)}- ${withBadge(linkFor(model, fromFile, node), node.rollup?.[name])}`);
+        out.push(`${'  '.repeat(depth)}- ${withBadge(model, linkFor(model, fromFile, node), node.rollup?.[name])}`);
         walk(kid, depth + 1, new Set([...seen, kid]));
       }
     };
@@ -77,6 +82,44 @@ function renderTrees(model, fromFile) {
     if (out.at(-1) === '') out.push('_Nothing in this tree yet._');
   }
   return out.length ? out : ['_There are no other trees._'];
+}
+
+/**
+ * The progress note: every tree as nested links, with rollups.
+ * The files keep no rollups, so this note shows them outside the site.
+ *
+ * @complexity O(n) in the number of places of nodes in trees
+ */
+export function renderProgressNote(model, file) {
+  const { nodes, trees, primary } = model;
+  const out = ['# Progress', '', 'idk-plans writes this note from the tasks, at each `fix` and each `serve` build. Do not edit it, and do not commit it.'];
+  const line = (depth, node, r) => out.push(`${'  '.repeat(depth)}- ${withRollup(linkFor(model, file, node), r)}`);
+  const walk = (tree, name, id, depth, seen) => {
+    for (const kid of tree.children.get(id) ?? []) {
+      if (seen.has(kid)) continue;
+      const node = nodes.get(kid);
+      line(depth, node, node.rollup?.[name]);
+      walk(tree, name, kid, depth + 1, new Set([...seen, kid]));
+    }
+  };
+  for (const name of [primary, ...Object.keys(trees).filter((t) => t !== primary)]) {
+    const tree = trees[name];
+    const top = nodes.get(tree.top);
+    if (name === primary) {
+      out.push('', `## ${tree.title}`, '');
+      line(0, top, top?.rollup?.[name]);
+      walk(tree, name, tree.top, 1, new Set([tree.top]));
+    } else {
+      out.push('', `## ${withRollup(tree.title, top?.rollup?.[name])}`, '');
+      walk(tree, name, tree.top, 0, new Set([tree.top]));
+    }
+  }
+  return `${out.join('\n')}\n`;
+}
+
+function withRollup(text, r) {
+  const badge = rollupText(r);
+  return badge ? `${text} ${badge}` : text;
 }
 
 function renderZoom(model, selfId, ids, fromFile) {
@@ -130,14 +173,18 @@ export function fixDocument(model, node, options = { blocks: true, marks: true, 
     existing.get(g.name).push(g);
   }
 
+  const blank = (i) => i >= lines.length || !lines[i].trim();
   const replaceOrDrop = (g, content) => {
-    edits.push({ start: g.start, end: g.end, lines: content ? block(g.name, content) : [] });
+    if (content) return edits.push({ start: g.start, end: g.end, lines: block(g.name, content) });
+    // Take one blank line with the block, so that no double blank line stays behind.
+    const start = g.start > 0 && blank(g.start - 1) && blank(g.end + 1) ? g.start - 1 : g.start;
+    edits.push({ start, end: g.end, lines: [] });
   };
 
-  const r = node.rollup?.[primary];
-  const progress = rollupText(r);
-  for (const g of existing.get('progress') ?? []) replaceOrDrop(g, progress ? [progress] : ['_No tasks yet._']);
-  if (!existing.has('progress') && progress && !doc.progressOff && doc.firstHeading) {
+  const progressInFile = model.config?.rollupsInFiles === true;
+  const progress = rollupText(node.rollup?.[primary]);
+  for (const g of existing.get('progress') ?? []) replaceOrDrop(g, progressInFile ? [progress || '_No tasks yet._'] : null);
+  if (progressInFile && !existing.has('progress') && progress && !doc.progressOff && doc.firstHeading) {
     const at = doc.firstHeading.line;
     edits.push({ start: at + 1, end: at, lines: ['', ...block('progress', [progress])] });
   }

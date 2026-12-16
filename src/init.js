@@ -1,9 +1,9 @@
 // Write starter files for a new project. It never changes a file that exists,
-// except to add `_site/` to .gitignore.
+// except to add `_site/` and `PROGRESS.md` to .gitignore.
 import { existsSync } from 'node:fs';
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { CONFIG_FILE } from './config.js';
+import { CONFIG_FILE, PROGRESS_NOTE } from './config.js';
 
 // These must match the workflows in docs/publish-site.md. A test checks this.
 export const CI_TEMPLATES = {
@@ -149,12 +149,18 @@ export async function initProject(cwd, options = {}) {
     for (const [hook, text] of Object.entries(HOOK_TEMPLATES)) await create(`.githooks/${hook}`, text, 0o755);
   }
 
+  // The built site and the progress note are made from the docs, so they are not committed.
   const ignore = path.join(cwd, '.gitignore');
   const current = existsSync(ignore) ? await readFile(ignore, 'utf8') : '';
-  if (current.split('\n').some((line) => ['_site', '_site/', '/_site', '/_site/'].includes(line.trim()))) {
+  const has = (names) => current.split('\n').some((line) => names.includes(line.trim()));
+  const missing = [
+    ...(has(['_site', '_site/', '/_site', '/_site/']) ? [] : ['_site/']),
+    ...(has([PROGRESS_NOTE, `/${PROGRESS_NOTE}`]) ? [] : [PROGRESS_NOTE]),
+  ];
+  if (!missing.length) {
     results.push({ file: '.gitignore', action: 'skipped' });
   } else {
-    await writeFile(ignore, `${current}${current && !current.endsWith('\n') ? '\n' : ''}_site/\n`);
+    await writeFile(ignore, `${current}${current && !current.endsWith('\n') ? '\n' : ''}${missing.join('\n')}\n`);
     results.push({ file: '.gitignore', action: current ? 'updated' : 'created' });
   }
   return results;
