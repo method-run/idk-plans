@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -33,7 +34,7 @@ test('init writes a clean project, and skips files that exist', () => withDir(as
 
   const config = JSON.parse(await readFile(path.join(dir, 'idk-plans.config.json'), 'utf8'));
   assert.deepEqual(config.root, { file: 'README.md', id: 'my-app' });
-  assert.equal(await readFile(path.join(dir, '.gitignore'), 'utf8'), 'node_modules/\n_site/\n');
+  assert.equal(await readFile(path.join(dir, '.gitignore'), 'utf8'), 'node_modules/\n_site/\nPROGRESS.md\n');
   assert.equal(await readFile(path.join(dir, CI_TEMPLATES.github.file), 'utf8'), CI_TEMPLATES.github.text);
   assert.ok((await stat(path.join(dir, '.githooks/pre-commit'))).mode & 0o100, 'hook is executable');
 
@@ -72,6 +73,35 @@ test('fix --dry-run shows the changes, and writes nothing', () => withDir(async 
   assert.match(stdout, /- Text that is\n.*- wrapped by hand\.\n.*\+ Text that is wrapped by hand\./);
   assert.match(stdout, /1 files would change/);
   assert.equal(await readFile(path.join(dir, 'README.md'), 'utf8'), '# Root\n\nText that is\nwrapped by hand.\n');
+}));
+
+test('fix writes the progress note, which is not a node and is not reported as fixed', () => withDir(async (dir) => {
+  await writeFile(path.join(dir, 'idk-plans.config.json'), '{ "root": { "file": "README.md", "id": "root" }, "trees": { "system": { "primary": true }, "concern": { "title": "Concerns", "groups": ["safety"] } } }');
+  await writeFile(path.join(dir, 'README.md'), '# Root\n\n<!-- idk-plans:children:start (generated) -->\n<!-- idk-plans:children:end -->\n');
+  await mkdir(path.join(dir, 'docs'));
+  await writeFile(path.join(dir, 'docs/a.md'), '---\nid: a\ntitle: Part A\nparent: root\nparents: { concern: safety }\n---\n# Part A\n\n- [x] One\n- [ ] Two\n');
+  const { stdout } = await run(process.execPath, [BIN, 'fix', '--cwd', dir]);
+  assert.match(stdout, /^wrote PROGRESS\.md/m);
+  assert.doesNotMatch(stdout, /fixed PROGRESS\.md/);
+  const note = await readFile(path.join(dir, 'PROGRESS.md'), 'utf8');
+  assert.match(note, /^# Progress\n/);
+  assert.match(note, /^- \[Root\]\(\.\/README\.md "root"\) ◐ 50% \(1\/2\)$/m);
+  assert.match(note, /^  - \[Part A\]\(\.\/docs\/a\.md "a"\) ◐ 50% \(1\/2\)$/m);
+  assert.match(note, /^## Concerns ◐ 50% \(1\/2\)$/m);
+  assert.match(note, /^- Safety ◐ 50% \(1\/2\)\n  - \[Part A\]/m);
+
+  // A second fix finds nothing to do, and does not write the note again.
+  const again = await run(process.execPath, [BIN, 'fix', '--cwd', dir]);
+  assert.doesNotMatch(again.stdout, /fixed|wrote/);
+  const { stdout: tree } = await run(process.execPath, [BIN, 'model', '--cwd', dir]);
+  assert.ok(!Object.values(JSON.parse(tree).nodes).some((n) => n.file === 'PROGRESS.md'));
+}));
+
+test('fix --dry-run does not write the progress note', () => withDir(async (dir) => {
+  await writeFile(path.join(dir, 'idk-plans.config.json'), '{ "root": { "file": "README.md", "id": "root" } }');
+  await writeFile(path.join(dir, 'README.md'), '# Root\n\n- [ ] One\n');
+  await run(process.execPath, [BIN, 'fix', '--dry-run', '--cwd', dir]);
+  assert.equal(existsSync(path.join(dir, 'PROGRESS.md')), false);
 }));
 
 test('diffLines shows changed lines with context', () => {

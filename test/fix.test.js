@@ -123,6 +123,78 @@ test('fix settles in one run: a project that needs every kind of fix', () => {
   }, config);
 });
 
+/** A small project with tasks, a children block, and a trees block. */
+function rollupProject() {
+  return {
+    'README.md': [
+      '# Root',
+      '',
+      '<!-- idk-plans:progress:start (generated) -->',
+      '◐ 50% (1/2)',
+      '<!-- idk-plans:progress:end -->',
+      '',
+      '<!-- idk-plans:children:start (generated) -->',
+      'old text',
+      '<!-- idk-plans:children:end -->',
+      '',
+      '<!-- idk-plans:trees:start (generated) -->',
+      '<!-- idk-plans:trees:end -->',
+    ].join('\n'),
+    'gateway/README.md': [
+      '---',
+      'id: gateway',
+      'title: Gateway',
+      'summary: The front door.',
+      'parent: root',
+      'parents: { concern: security }',
+      '---',
+      '# Gateway',
+      '',
+      '<!-- idk-plans:progress:start (generated) -->',
+      '◐ 50% (1/2)',
+      '<!-- idk-plans:progress:end -->',
+      '',
+      '- [x] One',
+      '- [ ] Two',
+    ].join('\n'),
+  };
+}
+
+const rollupConfig = (extra = {}) => resolveConfig({ root: { file: 'README.md', id: 'root' }, trees: { system: { primary: true }, concern: { groups: ['security'] } }, tags: false, ...extra });
+
+test('with rollupsInFiles true, fix writes counts', () => {
+  const { out } = fixAll(rollupProject(), rollupConfig({ rollupsInFiles: true }), () => false);
+  assert.match(out['README.md'], /idk-plans:progress:start/);
+  assert.match(out['README.md'], /\[Gateway\]\(\.\/gateway\/README\.md "gateway"\): The front door\. ◐ 50% \(1\/2\)/);
+  assert.match(out['gateway/README.md'], /idk-plans:progress:start \(generated\) -->\n◐ 50% \(1\/2\)/);
+});
+
+test('by default, fix leaves every count out of the files', () => {
+  assert.equal(rollupConfig().rollupsInFiles, false);
+  const config = rollupConfig();
+  const { out } = fixAll(rollupProject(), config, () => false);
+  for (const text of Object.values(out)) {
+    assert.doesNotMatch(text, /idk-plans:progress/);
+    assert.doesNotMatch(text, /[●◐○]|\d+%/);
+    assert.doesNotMatch(text, /\n\n\n/);
+  }
+  assert.match(out['README.md'], /<!-- idk-plans:children:start \(generated\) -->\n- \[Gateway\]\(\.\/gateway\/README\.md "gateway"\): The front door\.\n/);
+  assert.match(out['README.md'], /\*\*Concern\*\*\n\n- Security\n  - \[Gateway\]\(\.\/gateway\/README\.md "gateway"\)\n/);
+  assertSettles(rollupProject(), config);
+});
+
+test('by default, a task change does not make a file stale', () => {
+  const config = rollupConfig();
+  const { out } = fixAll(rollupProject(), config, () => false);
+  const ticked = { ...out, 'gateway/README.md': out['gateway/README.md'].replace('- [ ] Two', '- [x] Two') };
+  const { out: again } = fixAll(ticked, config, () => false);
+  for (const file of Object.keys(ticked)) assert.equal(again[file], ticked[file], `${file} changed`);
+});
+
+test('rollupsInFiles must be true or false', () => {
+  assert.throws(() => resolveConfig({ rollupsInFiles: 'no' }), /"rollupsInFiles" must be true or false/);
+});
+
 test('cli: exit codes', async () => {
   const dir = await mkdtemp(path.join(tmpdir(), 'idk-cli-'));
   const cli = (...args) => run(process.execPath, [BIN, ...args, '--cwd', dir]).then(() => 0, (e) => e.code);

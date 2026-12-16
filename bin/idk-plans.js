@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs, styleText } from 'node:util';
 import path from 'node:path';
-import { loadProject, check, checkBuild, fix, planFixes, renderTree, toJSON } from '../src/index.js';
+import { loadProject, check, checkBuild, fix, planFixes, renderTree, toJSON, writeProgressNote } from '../src/index.js';
+import { PROGRESS_NOTE } from '../src/config.js';
 import { buildSite } from '../src/site.js';
 import { serveSite } from '../src/serve.js';
 import { initProject } from '../src/init.js';
@@ -145,7 +146,10 @@ try {
       }
       const changed = await fix(project);
       for (const file of changed) console.log(`fixed ${file}`);
-      const after = check(await loadProject(cwd));
+      const fixed = await loadProject(cwd);
+      // "wrote", not "fixed": hooks add the files that fix changed, and the note is not committed.
+      if (!checkBuild(fixed).errors.length && await writeProgressNote(fixed)) console.log(`wrote ${PROGRESS_NOTE}`);
+      const after = check(fixed);
       printProblems(after.filter((p) => p.severity !== 'info'));
       process.exit(failing(after).length ? 1 : 0);
       break;

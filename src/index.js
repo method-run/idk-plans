@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { loadConfig } from './config.js';
+import { loadConfig, PROGRESS_NOTE } from './config.js';
 import { scanFiles } from './scan.js';
 import { parseMarkdown } from './parse.js';
 import { buildModel, toJSON } from './model.js';
-import { fixDocument, firstDifference, rollupText } from './fix.js';
+import { fixDocument, firstDifference, renderProgressNote, rollupText } from './fix.js';
 import { ruleSetting } from './config.js';
 import { unwrapProse } from './wrap.js';
 
@@ -97,6 +97,21 @@ export async function fix(project) {
   const plans = planFixes(project);
   for (const { file, after } of plans) await writeFile(path.join(project.cwd, file), after);
   return plans.map((p) => p.file);
+}
+
+/**
+ * Write the progress note, if its text changed. Returns true when it wrote the note.
+ * Used by the fix command and by serve after each good build.
+ *
+ * @complexity O(n) in the number of places of nodes in trees
+ */
+export async function writeProgressNote(project) {
+  const file = path.join(project.cwd, PROGRESS_NOTE);
+  const text = renderProgressNote(project.model, PROGRESS_NOTE);
+  const current = await readFile(file, 'utf8').catch(() => null);
+  if (current === text) return false;
+  await writeFile(file, text);
+  return true;
 }
 
 /** A tree as text lines, for the terminal. */

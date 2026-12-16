@@ -9,6 +9,7 @@
     "exclude": { "type": "array", "items": { "type": "string" } },
     "tags": { "type": "boolean" },
     "proseWrap": { "enum": ["never", "preserve"] },
+    "rollupsInFiles": { "type": "boolean" },
     "site": {
       "type": "object",
       "additionalProperties": false,
