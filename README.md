@@ -1,9 +1,5 @@
 # idk-plans
 
-<!-- idk-plans:progress:start (generated) -->
-◐ 98% (55/56) · 3 deferred · 1 dropped
-<!-- idk-plans:progress:end -->
-
 Keep your project's architecture and progress in Markdown files next to the code. idk-plans checks the files, keeps their generated parts current, and builds a website from them. Progress rolls up from tasks to the top of the project.
 
 - **[Specification](./SPEC.md "spec")**: the format. Start here.
@@ -32,35 +28,35 @@ Zoom in: [Specification](./SPEC.md "spec") · [Command line](./bin/README.md "cl
 - A page can also be in other trees, such as a "concerns" tree. It uses dot-separated paths: `parents: { concern: security.peer-auth }`.
 - Tasks are checkboxes: `[ ]` todo, `[/]` doing, `[x]` done, `[>]` deferred, `[-]` or `[~]` dropped. `#blocked` on an open task makes it blocked. Progress rolls up through every tree.
 - Links carry ids: `[Trust store](../trust/README.md "trust-store")`. You type `[trust-store]`, and the tool writes the path. It corrects the path when files move, so links work in any Markdown viewer without a site.
-- Generated blocks show progress, child pages, and diagram links. The Markdown stays readable without the tool.
+- Generated blocks list child pages and diagram links. The site, `tree`, and a local progress note (`PROGRESS.md`, not committed) show progress, so the files do not store it, and two branches that tick different tasks do not conflict. The Markdown stays readable without the tool.
 - `fix` writes each page's place in every tree as nested tags, and adds page titles to `aliases`, for viewers that use them.
 
 ## Parts
 
 <!-- idk-plans:children:start (generated) -->
-- [Specification](./SPEC.md "spec"): The format of idk-plans files. It defines nodes, trees, tasks, rollups, links, generated blocks, and the checks. · no tasks · 3 deferred
+- [Specification](./SPEC.md "spec"): The format of idk-plans files. It defines nodes, trees, tasks, rollups, links, generated blocks, and the checks.
 - [How it works](./docs/how-it-works.md "how-it-works"): What idk-plans does when you run a command, step by step. The tool is deterministic, and it does not use AI or the network.
-- [Command line](./bin/README.md "cli"): Runs the commands check, fix, tree, model, site, and serve. It is the only part that reads arguments and writes to the terminal. ● 100% (6/6)
-- [Engine](./src/README.md "engine"): Reads the Markdown files, builds one model of all nodes, trees, and tasks, and checks and fixes the files from that model. ● 100% (41/41) · 1 dropped
-- [Tested viewers](./docs/compatibility.md "compatibility"): The viewers that we test the Markdown files and the site with, and what each one shows differently. ● 100% (6/6)
+- [Command line](./bin/README.md "cli"): Runs the commands check, fix, tree, model, site, and serve. It is the only part that reads arguments and writes to the terminal.
+- [Engine](./src/README.md "engine"): Reads the Markdown files, builds one model of all nodes, trees, and tasks, and checks and fixes the files from that model.
+- [Tested viewers](./docs/compatibility.md "compatibility"): The viewers that we test the Markdown files and the site with, and what each one shows differently.
 - [Release a version](./docs/release.md "release"): How a maintainer releases a new version of idk-plans. A pull request changes the version. When it lands on main, a workflow tags it, makes a GitHub release, and stages it on npm. The maintainer approves it.
 <!-- idk-plans:children:end -->
 
 ## Other views
 
 <!-- idk-plans:trees:start (generated) -->
-**Viewers** ● 100% (38/38) · 1 dropped
+**Viewers**
 
-- [Site builder](./src/site.md "site") ● 100% (20/20)
-  - [Publish the site](./docs/publish-site.md "publish-site") ● 100% (2/2)
-  - [Themes](./docs/themes.md "themes") ● 100% (8/8)
-- Markdown ● 100% (12/12) · 1 dropped
-  - [Tested viewers](./docs/compatibility.md "compatibility") ● 100% (6/6)
-    - [Working in Obsidian](./obsidian/README.md "obsidian") ● 100% (3/3)
-  - [Fix](./src/fix.md "fix") ● 100% (4/4)
-  - [Prose unwrap](./src/wrap.md "wrap") ● 100% (2/2) · 1 dropped
-- Terminal ● 100% (6/6)
-  - [Command line](./bin/README.md "cli") ● 100% (6/6)
+- [Site builder](./src/site.md "site")
+  - [Publish the site](./docs/publish-site.md "publish-site")
+  - [Themes](./docs/themes.md "themes")
+- Markdown
+  - [Tested viewers](./docs/compatibility.md "compatibility")
+    - [Working in Obsidian](./obsidian/README.md "obsidian")
+  - [Fix](./src/fix.md "fix")
+  - [Prose unwrap](./src/wrap.md "wrap")
+- Terminal
+  - [Command line](./bin/README.md "cli")
 <!-- idk-plans:trees:end -->
 
 ## Use

@@ -14,14 +14,14 @@ tags: [system/spec]
 
 idk-plans is a convention for keeping a project's architecture and progress in plain Markdown files that live next to the code. A tool reads those files, checks them, keeps generated parts current, and can build a website from them.
 
-The files stay useful without the tool. Any Markdown viewer (a code host, a notes app, an editor) shows readable text, working links, and current progress. The [Tested viewers](./docs/compatibility.md "compatibility") page lists the viewers that we test.
+The files stay useful without the tool. Any Markdown viewer (a code host, a notes app, an editor) shows readable text, working links, and the tasks. The site, `tree`, and the progress note (7.6) show the progress. The [Tested viewers](./docs/compatibility.md "compatibility") page lists the viewers that we test.
 
 ## 1. Goals
 
 1. A reader can understand the whole system from the top page alone, and can open more detail when they need it.
 2. Each concept has exactly one home page. Other pages link to it.
 3. Every page can be reached from the root page.
-4. Progress is recorded only on tasks. Pages show progress that the tool calculates from the tasks below them.
+4. Progress is recorded only on tasks. The site, `tree`, and the progress note show progress that the tool calculates from the tasks below them. The files do not store it, so two branches that tick different tasks do not conflict.
 5. One page can appear in more than one tree (for example, "parts of the system" and "security concerns").
 6. The source files are Markdown, YAML frontmatter, and Mermaid. People can read and edit them without the tool.
 7. The tool can find stale or broken content before it is pushed.
@@ -379,12 +379,16 @@ Do not edit text between the markers. `fix` replaces it. `check` reports a block
 
 | Name | Where | Contents |
 |---|---|---|
-| `progress` | where the author puts it, usually under the title | The node's rollup in the primary tree. |
-| `children` | where the author puts it | A list of children in the primary tree, with summaries and rollups. |
-| `trees` | the root | Each other tree as a nested list, with rollups. |
+| `progress` | where the author puts it, usually under the title | The node's rollup in the primary tree. Only with `rollupsInFiles` (deprecated). |
+| `children` | where the author puts it | A list of children in the primary tree, with summaries. |
+| `trees` | the root | Each other tree as a nested list. |
 | `zoom` | directly after a Mermaid block | Links to the nodes that the diagram shows (7.4). |
 
-`fix` adds a `progress` block under the first heading of a node that owns or is above tasks, unless the file has the comment `<!-- idk-plans:progress:off -->`. Authors place the other blocks where they want them. `fix` fills each block that it finds.
+Authors place the blocks where they want them. `fix` fills each block that it finds.
+
+Generated blocks have no rollups. A rollup in a file changes with each ticked task below it, so two branches that tick different tasks would conflict on the same lines. `tree`, `site`, and `serve` show every rollup, because they compute them from the tasks. `fix` removes `progress` blocks.
+
+`"rollupsInFiles": true` in the configuration (section 9) brings the rollups back into the files, as in version 0.5. Then `fix` adds a `progress` block under the first heading of a node that owns or is above tasks, unless the file has the comment `<!-- idk-plans:progress:off -->`, and writes rollups in `children` and `trees` blocks. This setting is deprecated, and a later version removes it.
 
 When an id changes, give the old id in the node's `aliases`, then run `fix`. `fix` changes every link that uses the old id to the new id.
 
@@ -395,17 +399,13 @@ Earlier drafts wrote a `refs` block of link definitions. `fix` removes it.
 ```markdown
 # Gateway
 
-<!-- idk-plans:progress:start (generated) -->
-◐ 64% (16/25) · 1 blocked
-<!-- idk-plans:progress:end -->
-
 The gateway is the front door of your node. …
 
 ## Parts
 
 <!-- idk-plans:children:start (generated) -->
-- [Trust store](./trust/README.md "trust-store"): Keeps the list of peers that you trust. ● 100% (9/9)
-- [Request signing](./signing/README.md "request-signing"): Proves that a request is from you. ◐ 50% (3/6)
+- [Trust store](./trust/README.md "trust-store"): Keeps the list of peers that you trust.
+- [Request signing](./signing/README.md "request-signing"): Proves that a request is from you.
 <!-- idk-plans:children:end -->
 ```
 
@@ -448,6 +448,15 @@ tags: [system/gateway/trust-store, concern/security/peer-auth/trust-store, featu
 
 Set `"tags": false` in the configuration to turn this off.
 
+### 7.6 Progress note
+
+The files have no rollups, so `fix` and `serve` write a progress note, `PROGRESS.md`, at the project root. It lists each tree as nested links to its nodes, with the rollup of each node. In an editor or a notes app, it is the place to see progress without the site.
+
+- `fix` writes it after it fixes the files, and `serve` after each good build. Each writes it only when its text changes. `fix --dry-run` does not write it.
+- It is not a node. The tool does not scan it, and `serve` does not rebuild when it changes.
+- Do not commit it: add `PROGRESS.md` to `.gitignore`. `init` does this. A committed note would bring back the conflicts that 7.2 describes.
+- `fix` reports it as `wrote PROGRESS.md`, not `fixed`, so a pre-commit hook that adds the fixed files does not add it.
+
 ## 8. Plans
 
 A plan describes work that is not finished. Plans go out of date quickly, so:
@@ -489,6 +498,7 @@ The configuration is `idk-plans.config.json` in the project root.
 | `trees` | `{ "system": { "primary": true } }` | The trees. Exactly one must be primary. |
 | `tags` | `true` | Write tree tags into frontmatter (7.5). |
 | `proseWrap` | `"never"` | `"never"`: one line per paragraph; `check` reports wrapped text and `fix` joins it. `"preserve"`: keep line breaks as they are (6.3). |
+| `rollupsInFiles` | `false` | Deprecated. `true`: `fix` writes rollups into the Markdown files, as in version 0.5 (7.2). A later version removes it. |
 | `site.title` | the root title | The site name. |
 | `site.mermaid` | `"cdn"` | `"local"`: copy the project's `mermaid` package into the site, so diagrams work offline (13). The project must install `mermaid`. |
 | `site.theme` | none | The path of an [idk-themetron](https://www.npmjs.com/package/@method-run/idk-themetron) theme, from the project root: an inputs file (`.json`), which the site builds with themetron, or a CSS export, the `css` format, for token contract 0.2, 0.3, 0.4, or 0.5 (13). `--theme` overrides it. |
@@ -538,11 +548,11 @@ Every other problem is a **warning** or **info**. Pages are still built. The con
 | Command | Changes files | Use |
 |---|---|---|
 | `idk-plans check [--strict] [--quiet]` | no | In CI and in a pre-push hook, with `--strict`. |
-| `idk-plans fix` | yes | Before you commit. Writes generated blocks and corrects what it can. |
+| `idk-plans fix` | yes | Before you commit. Writes generated blocks and corrects what it can. Writes the progress note (7.6). |
 | `idk-plans tree [--tree <name>] [--depth <n>]` | no | Shows a tree with rollups in the terminal. |
 | `idk-plans model` | no | Writes the model (section 12) as JSON to standard output. |
 | `idk-plans site [--out <dir>] [--source-url <url>]` | no | Builds the static site (section 13). Stops if there is an error. |
-| `idk-plans serve [--port <n>] [--host <host>]` | no | Serves the site on your computer, and rebuilds and reloads it when a file changes. Shows errors and warnings on the page. |
+| `idk-plans serve [--port <n>] [--host <host>]` | the progress note | Serves the site on your computer, and rebuilds and reloads it when a file changes. Shows errors and warnings on the page. |
 
 ### 11.1 Hooks
 

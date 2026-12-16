@@ -10,10 +10,6 @@ tags: [system/engine/site, viewer/site]
 ---
 # Site builder
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (20/20)
-<!-- idk-plans:progress:end -->
-
 The site shows the same pages as the Markdown files, with more ways to move around. It needs no server, so you can open it from a folder or put it on any static host.
 
 While you work, `idk-plans serve` shows the site at `http://127.0.0.1:4747/`. When you save a Markdown file or the configuration, it builds the site again, and open pages reload. So you can read the plans next to the code, and change both at the same time.

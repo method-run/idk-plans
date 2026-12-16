@@ -12,10 +12,6 @@ tags: [system/compatibility, viewer/markdown/compatibility]
 ---
 # Tested viewers
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (6/6)
-<!-- idk-plans:progress:end -->
-
 The Markdown files must be useful and easy to move through without the tool. We test them in three viewers: GitHub, GitLab, and Obsidian. Other Markdown viewers probably work too.
 
 The two code hosts use different Markdown engines, but both follow CommonMark and the main GitHub extensions. So they show the files in almost the same way. The differences are under Known problems.
