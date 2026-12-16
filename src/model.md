@@ -9,10 +9,6 @@ tags: [system/engine/model]
 ---
 # Model
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (3/3)
-<!-- idk-plans:progress:end -->
-
 The model is the one source for everything that the tool shows. It knows each node, its place in each tree, its tasks, and its progress.
 
 <details>

@@ -11,10 +11,6 @@ tags: [system/engine/site/publish-site, viewer/site/publish-site]
 ---
 # Publish the site
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (2/2)
-<!-- idk-plans:progress:end -->
-
 `idk-plans site --out _site` writes a folder of HTML, CSS, and JavaScript. Every link in it is relative. So you can put the folder on any static host, under any path, and you do not need a server or a build step on the host.
 
 A good setup builds the site in CI on each push to the main branch:

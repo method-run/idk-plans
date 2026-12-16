@@ -9,10 +9,6 @@ tags: [system/engine/init]
 ---
 # Init
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (3/3)
-<!-- idk-plans:progress:end -->
-
 `idk-plans init` gives a new project a working setup in one step. After it runs, `check` finds no problems.
 
 It writes these files, if they do not exist:

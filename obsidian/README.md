@@ -12,10 +12,6 @@ tags: [system/compatibility/obsidian, viewer/markdown/compatibility/obsidian]
 ---
 # Working in Obsidian
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (3/3)
-<!-- idk-plans:progress:end -->
-
 You can open a project as an Obsidian vault. Links, backlinks, search by title, and the tag pane work without plugins, because `fix` writes inline links, aliases, and tree tags.
 
 Obsidian shows two things wrongly: some task marks, and `<details>`. This page gives a workaround for each.

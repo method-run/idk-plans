@@ -12,10 +12,6 @@ tags: [system/cli, viewer/terminal/cli]
 ---
 # Command line
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (6/6)
-<!-- idk-plans:progress:end -->
-
 The `idk-plans` command is how people and CI use the tool. Each command loads the project with the [Engine](../src/README.md "engine"), then does one job.
 
 | Command | Changes files | Use |

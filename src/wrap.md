@@ -12,10 +12,6 @@ tags: [system/engine/wrap, viewer/markdown/wrap]
 ---
 # Prose unwrap
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (2/2) · 1 dropped
-<!-- idk-plans:progress:end -->
-
 Some Markdown viewers show each line break, so text that is wrapped by hand breaks in the middle of sentences. `check` reports wrapped text, and `fix` joins it. Teams that read raw Markdown can turn this off with `"proseWrap": "preserve"`.
 
 <details>

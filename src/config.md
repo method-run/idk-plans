@@ -10,10 +10,6 @@ tags: [system/engine/config]
 ---
 # Configuration
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (3/3)
-<!-- idk-plans:progress:end -->
-
 The configuration names the trees, the files to scan, and how loud each check is. A project without a configuration file gets one tree, `system`, and the default rules.
 
 <details>
@@ -32,3 +28,5 @@ Section 9 of the [Specification](../SPEC.md "spec") lists every field.
 - [x] Default to one primary tree
 - [x] Let each warning rule be warn, info, or off. Error rules can not be changed.
 - [x] Add `proseWrap`
+- [x] Keep rollups out of the files, so that ticked tasks on two branches do not conflict. `rollupsInFiles: true` brings them back.
+- [ ] Remove the deprecated `rollupsInFiles`

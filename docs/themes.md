@@ -10,10 +10,6 @@ tags: [system/engine/site/themes, viewer/site/themes]
 ---
 # Themes
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (8/8)
-<!-- idk-plans:progress:end -->
-
 The site can take its colors, fonts, edges, and shadows from a theme made with [idk-themetron](https://www.npmjs.com/package/@method-run/idk-themetron). Without a theme, the site keeps its own look.
 
 ## Use a theme

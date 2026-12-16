@@ -12,10 +12,6 @@ tags: [system/engine/fix, viewer/markdown/fix]
 ---
 # Fix
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (4/4)
-<!-- idk-plans:progress:end -->
-
 Fix keeps files current, so that people only write the parts that need a person. It changes only what the tool owns, and leaves all other text as it is.
 
 <details>
@@ -39,3 +35,4 @@ Frontmatter edits change only the `aliases` and `tags` lines, so the rest of the
 - [x] Write link paths, and correct them when files move
 - [x] Write aliases and tree tags
 - [x] Remove `refs` blocks from earlier drafts
+- [x] Write the progress note, `PROGRESS.md`, so that progress shows outside the site

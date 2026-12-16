@@ -9,10 +9,6 @@ tags: [system/engine/scan]
 ---
 # Scan
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (2/2)
-<!-- idk-plans:progress:end -->
-
 Scan finds the files to read. It always skips folders that start with a dot, such as `.git` and editor settings.
 
 <details>

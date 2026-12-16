@@ -10,10 +10,6 @@ tags: [system/engine/parse]
 ---
 # Parse
 
-<!-- idk-plans:progress:start (generated) -->
-● 100% (3/3)
-<!-- idk-plans:progress:end -->
-
 Parse turns one file into the facts that the [Model](./model.md "model") needs. Because it reads one file at a time, a mistake in one file does not stop the others.
 
 <details>
