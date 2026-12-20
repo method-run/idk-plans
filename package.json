@@ -39,7 +39,7 @@
     "docs:serve": "node --watch --watch-preserve-output bin/idk-plans.js serve"
   },
   "dependencies": {
-    "@method-run/idk-themetron": "^0.5.1",
+    "@method-run/idk-themetron": "^0.6.0",
     "marked": "^18.2.0",
     "picomatch": "^4.0.7",
     "yaml": "^2.9.1"
